@@ -1,0 +1,72 @@
+# --- Environment and secrets ---
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# --- Go ---
+/api/bin/
+/api/server
+/api/ingest
+*.test
+*.out
+*.prof
+*.pprof
+
+# --- Node / frontend ---
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+*.log
+logs/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+.eslintcache
+.oxlintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# --- Playwright ---
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# --- Cached source data ---
+/data/raw/
+/data/cache/
+
+# --- Local Docker overrides ---
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yaml
+
+# --- Editors and IDEs ---
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.fleet/
+.nova/
+*.swp
+*.swo
+*~
+
+# --- OS noise ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+
+# --- Local database dumps ---
+*.dump
