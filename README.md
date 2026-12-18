@@ -55,18 +55,26 @@ Miracle Hunter pages ──> Ingest CLI (Go) ──upsert──> PostgreSQL + Po
 
 The dataset is built offline by the ingestion CLI. The live app reads only its own database and never calls the source site at runtime.
 
-## Project structure *(planned)*
+## Project structure
+
+Directories marked *(planned)* do not exist yet.
 
 ```
 marianmap/
   api/
     cmd/server/        # HTTP API entrypoint
-    cmd/ingest/        # scraper and loader CLI
-    internal/db/       # sqlc-generated queries
-    internal/scrape/   # parsers and normalizers
-    internal/http/     # handlers and middleware
-    migrations/
+    cmd/seed/          # migrate and load the built-in seed data
+    cmd/ingest/        # scraper and loader CLI (planned)
+    internal/db/       # pgx connection, migration runner, sqlc-generated queries
+      queries/         # SQL source for sqlc
+      seed/            # seed apparitions (embedded JSON) and loader
+    internal/scrape/   # parsers and normalizers (planned)
+    internal/api/      # handlers and middleware
+    migrations/        # goose SQL migrations, embedded into the binaries
+    sqlc.yaml
+    Makefile
   web/                 # Vite + React + TypeScript app
+  docs/contract.md     # shared data and API contract
   data/raw/            # cached source HTML (gitignored)
   docker-compose.yml
   .github/workflows/
@@ -76,7 +84,7 @@ marianmap/
 
 ### Prerequisites
 
-- Go 1.22 or later
+- Go 1.27 or later
 - Node.js 20 or later and npm
 - Docker and Docker Compose
 
@@ -103,12 +111,22 @@ cp .env.example .env
 
 ### 3. Run migrations
 
+Migrations are embedded in the Go binaries and applied by `go run ./cmd/seed` (below), so this step is optional. To run them by hand with the goose CLI (`go install github.com/pressly/goose/v3/cmd/goose@latest`):
+
 ```bash
 cd api
-goose -dir migrations postgres "$DATABASE_URL" up
+make migrate        # or: goose -dir migrations postgres "$DATABASE_URL" up
 ```
 
 ### 4. Load the data
+
+For a quick start, load the built-in seed of 19 well-known sites (this also applies migrations and is safe to rerun):
+
+```bash
+go run ./cmd/seed   # or: make seed
+```
+
+The full dataset comes from the ingest CLI *(planned)*:
 
 ```bash
 go run ./cmd/ingest fetch    # download and cache source pages to data/raw/
@@ -116,6 +134,15 @@ go run ./cmd/ingest load     # parse, normalize, geocode and upsert into Postgre
 ```
 
 Fetching is rate limited and only needs to run once; `load` can be rerun safely from the cached HTML.
+
+### Regenerating database code
+
+Queries live in `api/internal/db/queries/*.sql`. After changing them or the migrations, regenerate the Go code with [sqlc](https://sqlc.dev) (`go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest`) and commit the result; CI fails if it is stale.
+
+```bash
+cd api
+make generate       # or: go generate ./...
+```
 
 ### 5. Run the API
 
@@ -146,7 +173,7 @@ Open http://localhost:5173.
 ## Testing *(planned)*
 
 ```bash
-cd api && go test ./...      # unit and integration tests (needs Docker for testcontainers)
+cd api && go test ./...      # unit and integration tests (PostGIS tests skip if Docker is not running)
 cd web && npm test           # component tests
 cd web && npx playwright test   # end-to-end tests
 ```
@@ -160,7 +187,7 @@ Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 ## Roadmap
 
 - [ ] Phase 0: Repository, Docker Compose, CI
-- [ ] Phase 1: Database schema and seed data
+- [x] Phase 1: Database schema and seed data
 - [ ] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
 - [ ] Phase 3: Go REST API
 - [ ] Phase 4: Map UI
