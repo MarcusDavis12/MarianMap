@@ -64,11 +64,16 @@ marianmap/
   api/
     cmd/server/        # HTTP API entrypoint
     cmd/seed/          # migrate and load the built-in seed data
-    cmd/ingest/        # scraper and loader CLI (planned)
+    cmd/ingest/        # scraper and loader CLI: fetch, load, geocode
     internal/db/       # pgx connection, migration runner, sqlc-generated queries
       queries/         # SQL source for sqlc
       seed/            # seed apparitions (embedded JSON) and loader
-    internal/scrape/   # parsers and normalizers (planned)
+    internal/scrape/   # list-page parsers and normalizers (mapping.go = column mapping)
+      testdata/        # synthetic HTML fixtures
+    internal/fetch/    # polite page fetcher (robots.txt, rate limit, cache)
+    internal/geocode/  # cached Nominatim client
+    internal/ingest/   # loader: upsert parsed apparitions, geocode missing ones
+    internal/ratelimit/ # request spacing shared by fetch and geocode
     internal/api/      # handlers and middleware
     migrations/        # goose SQL migrations, embedded into the binaries
     sqlc.yaml
@@ -127,11 +132,11 @@ For a quick start, load the built-in seed of 19 well-known sites (this also appl
 go run ./cmd/seed   # or: make seed
 ```
 
-The full dataset comes from the ingest CLI *(planned)*:
+The full dataset comes from the ingest CLI (see [Ingesting the dataset](#ingesting-the-dataset)):
 
 ```bash
-go run ./cmd/ingest fetch    # download and cache source pages to data/raw/
-go run ./cmd/ingest load     # parse, normalize, geocode and upsert into Postgres
+go run ./cmd/ingest fetch    # download and cache source pages to data/raw/  (make fetch)
+go run ./cmd/ingest load     # parse, normalize, upsert into Postgres, geocode (make load)
 ```
 
 Fetching is rate limited and only needs to run once; `load` can be rerun safely from the cached HTML.
@@ -208,13 +213,53 @@ Query parameters are validated strictly: a malformed `bbox`, a non-numeric or re
 
 The handlers live in `api/internal/api` and depend on a small `Store` interface over the sqlc queries, so they are unit tested with a fake; integration tests run the real router against PostGIS.
 
+## Ingesting the dataset
+
+The ingest CLI (`api/cmd/ingest`) builds the dataset in three steps. Run it from `api/`; `load` and `geocode` read `DATABASE_URL` and apply migrations first.
+
+| Command | What it does |
+| --- | --- |
+| `ingest fetch` | Downloads the list pages in `scrape.Sources` (plus any extra paths given as arguments) into `data/raw/`, mirroring the site's paths. |
+| `ingest load` | Parses every cached page, normalizes and de-duplicates the rows, upserts them by slug in one transaction, then geocodes rows without coordinates. |
+| `ingest geocode` | Geocodes only the rows that still have no coordinates. |
+
+Useful flags (`ingest <command> -h` lists them all):
+
+- `fetch -refresh` downloads pages again even if cached; `-delay` (default and minimum against the real site: 2s) spaces requests; `-retries` (default 3) retries 429/5xx/network errors with exponential backoff, honouring `Retry-After`.
+- `load -dry-run` prints the parsed apparitions as JSON and never touches the database; `load -no-geocode` skips geocoding.
+- `-base-url` / `INGEST_BASE_URL`, `-cache-dir` / `INGEST_CACHE_DIR` and `-nominatim-url` / `NOMINATIM_URL` point the CLI elsewhere (tests use local fake servers).
+
+**Politeness.** The fetcher reads `robots.txt` before downloading anything and skips disallowed paths (a robots.txt that errors means nothing is fetched); a longer `Crawl-delay` overrides `-delay`. It sends a descriptive User-Agent (`marianmap-ingest/1.0 …`) with no personal details, and a page already in `data/raw/` is never downloaded again unless `-refresh` is given. Pages are written atomically, so an interrupted run never leaves a half-written page behind.
+
+**Normalization** (`api/internal/scrape`):
+
+- *Dates* → `start_year`/`end_year`: `"1858"`, `"c. 1600"`, `"May 13 - Oct 13, 1917"` (days are ignored), `"1932-33"`, `"1981-present"` (ends at the current year), `"AD 40"`, `"17th century"`, `"1950s"`. The raw text is kept as `date_text`. BC dates are rejected.
+- *Approval status* → the contract's values by keyword rules in `status.go` (negative wording is checked before "approved", Coptic and Vatican before bishop). Rows without status text take the status of the list they came from. The raw text is stored as `approval_note`.
+- *Countries* → current English name and ISO code from a static table in `country.go`. Historical names map to the present-day country that holds most sites (Yugoslavia → Serbia, USSR → Russia, Holland → Netherlands, Zaire → DR Congo), with per-place overrides for sites now elsewhere (Medjugorje → Bosnia and Herzegovina). England, Scotland and Wales become the United Kingdom with the nation kept as the region. Unknown names are kept without a code and reported as warnings; add them to the table.
+- *Visionaries* are split on commas, semicolons, `&`, line breaks and "and".
+- *Slugs* are `place-startyear`, ASCII-folded (`fatima-1917`), matching most seed slugs so ingest updates those rows. A few seed sites are named differently (the seed's `guadalupe-1531` would arrive as `mexico-city-1531`), so for a clean dataset load into a database that was not seeded, or delete the seed rows first. Collisions get the country code, then a counter; slugs depend only on the set of records, not the order pages are read.
+- The same apparition on several lists (same place, country and start year) is merged, keeping the most specific status (Vatican > bishop > faith expression > Coptic > traditional > negative > no decision), the apparition's own page as `source_url`, and the union of visionaries.
+- `summary` is always left empty: descriptive text is never copied from the source.
+
+**Geocoding** (`api/internal/geocode`) uses Nominatim at most once per second with a generic User-Agent and the `countrycodes` filter when the country is known. Queries fall back from `"place, region, country"` to `"place, country"` to `"country"`; the query that matched is stored in `geocode_query`, so a country-only (approximate) point is easy to find. Every lookup, including misses, is cached in `geocode_cache`, so reruns send no repeated requests. A reload keeps a stored location while its `geocode_query` still matches the record, and always keeps coordinates whose `geocode_query` is NULL (set by hand or by the seed).
+
+> **Parsers built against synthetic fixtures.** The source site was never contacted while the ingest code was written. The parsers and the page list were developed against hand-written HTML in `api/internal/scrape/testdata/` that imitates what Miracle Hunter's list pages are expected to look like, so they **must be checked against real cached pages** before a full load is trusted. After your first `ingest fetch`:
+>
+> 1. Check the fetch log for 404s and correct the paths in `scrape.Sources` (`api/internal/scrape/sources.go`) to match the links on the site's Marian apparitions index.
+> 2. Open a few pages in `data/raw/` and compare their table headers with `ColumnAliases` in `api/internal/scrape/mapping.go`, the single place that maps header text to fields. Add missing wordings there.
+> 3. Run `go run ./cmd/ingest load -dry-run > /tmp/apparitions.json` and read the warnings on stderr: "no apparition table found" means the headers were not recognised; many "missing date" or "no country" rows mean a column was not mapped. Spot-check the JSON (titles, years, countries, statuses).
+> 4. Consider copying a trimmed real page into `testdata/` and adding a parser test for it.
+
 ## Testing
 
 ```bash
 cd api && go test ./...      # unit and integration tests (PostGIS tests skip if Docker is not running)
+cd api && go test -short ./...  # unit tests only
 cd web && npm test           # Vitest + React Testing Library (jsdom)
 cd web && npx playwright test   # end-to-end tests (planned)
 ```
+
+The ingest tests never touch the network: parsers run against the fixtures, the fetcher against an `httptest` server (robots.txt, rate limiting, retries, caching), the geocoder against a fake Nominatim, and an integration test loads the fixtures into PostGIS twice to prove the load is idempotent.
 
 The web tests cover the API client (query-string building, error handling), the filter panel, the detail panel and the app wiring. MapLibre needs WebGL, which jsdom lacks, so tests replace the map with a stub; `npm run test:watch` runs Vitest in watch mode.
 
@@ -228,7 +273,7 @@ Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 
 - [ ] Phase 0: Repository, Docker Compose, CI
 - [x] Phase 1: Database schema and seed data
-- [ ] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
+- [x] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
 - [x] Phase 3: Go REST API
 - [x] Phase 4: Map UI
 - [ ] Phase 5: Polish and stretch goals

@@ -31,7 +31,7 @@ Change it deliberately, and update every layer when you do.
 | `country_code`   | char(2) null                  | ISO 3166-1 alpha-2 |
 | `location`       | geography(Point,4326) null    | null until geocoded |
 | `lon` / `lat`    | double precision, generated   | `ST_X`/`ST_Y` of `location`; read-only, null until geocoded |
-| `geocode_query`  | text null                     | query sent to Nominatim |
+| `geocode_query`  | text null                     | Nominatim query that produced `location` (a bare country name marks an approximate point); null with a location = set by hand or by the seed |
 | `visionaries`    | text[] not null default '{}'  | |
 | `approval_status`| text not null, CHECK in list  | values above |
 | `approval_note`  | text null                     | raw status text from source |
@@ -39,7 +39,7 @@ Change it deliberately, and update every layer when you do.
 | `source_url`     | text not null                 | link back to MiracleHunter page |
 | `created_at` / `updated_at` | timestamptz not null default now() | |
 
-Ingest upserts on `slug`. A null `lon`/`lat` in an upsert keeps the stored location unless `geocode_query` changed; a null `summary` keeps the stored summary.
+Ingest upserts on `slug`. A null `lon`/`lat` in an upsert keeps the stored location unless `geocode_query` changed; a null `summary` keeps the stored summary. The ingest loader sends back the stored `geocode_query` while it is still one of the record's fallback queries (or null), so reloading never discards a valid or hand-set location.
 
 A separate `geocode_cache(query text PK, lat, lon, display_name, fetched_at)` table caches Nominatim results. `lat`/`lon`/`display_name` are nullable: a row with null coordinates records a lookup that found nothing, so it is not repeated.
 
