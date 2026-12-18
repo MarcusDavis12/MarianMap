@@ -49,6 +49,7 @@ The schema lives in `api/migrations/` and the queries in `api/internal/db/querie
 
 All responses are JSON, `Content-Type: application/json; charset=utf-8` (GeoJSON uses `application/geo+json`).
 Errors: `{"error": "message"}` with a 4xx/5xx status. CORS allows `CORS_ORIGIN`.
+The API is read-only: every endpoint is `GET` (and `HEAD`); other methods get `405`.
 
 ### `GET /api/apparitions`
 
@@ -59,7 +60,9 @@ Query params (all optional, combinable):
 - `status=<value>` — repeatable
 - `q=<text>` — case-insensitive match on title, place, region, country
 
-Only rows with a non-null `location` are returned. Response: a GeoJSON FeatureCollection.
+Validation: a malformed value gets `400`. `bbox` needs four numbers with longitudes in [-180, 180], latitudes in [-90, 90] and min ≤ max (boxes crossing the antimeridian are not supported). `from`/`to` are whole years in [1, 9999] with `from` ≤ `to`. `country` is a two-letter code, case-insensitive. `status` must be one of the values above. `q` is trimmed and at most 100 characters; a blank `q` is ignored. Single-valued parameters (`bbox`, `from`, `to`, `q`) may appear once. Unknown parameters are ignored.
+
+Only rows with a non-null `location` are returned, ordered by `startYear` then `title`. `features` is always an array (`[]` when nothing matches). Response: a GeoJSON FeatureCollection.
 
 ```json
 {
@@ -86,7 +89,7 @@ Only rows with a non-null `location` are returned. Response: a GeoJSON FeatureCo
 
 ### `GET /api/apparitions/{slug}`
 
-404 if not found.
+404 if not found. Unlike the list, this returns sites that are not geocoded yet, with `lat` and `lon` null.
 
 ```json
 {
@@ -120,6 +123,8 @@ Only rows with a non-null `location` are returned. Response: a GeoJSON FeatureCo
 }
 ```
 
+Like the map, filters count only geocoded rows. `countries` (sorted by name) and `statuses` list only values with at least one site, so every option yields results; `statuses` are in the display order of the table above. `yearRange` is `null` when no row is geocoded.
+
 ### `GET /api/stats`
 
 ```json
@@ -130,8 +135,8 @@ Only rows with a non-null `location` are returned. Response: a GeoJSON FeatureCo
 }
 ```
 
-`century` = `floor((start_year - 1) / 100) + 1`.
+`century` = `floor((start_year - 1) / 100) + 1`. Stats cover every row, geocoded or not. `byCentury` is in ascending century order and `byStatus` in the display order above; both omit zero counts.
 
 ### `GET /healthz`
 
-`{"status":"ok"}`
+`{"status":"ok","database":"ok"}`. If the database does not answer a ping: `503` with `{"status":"unavailable","database":"unreachable"}`.

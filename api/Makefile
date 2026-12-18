@@ -5,7 +5,7 @@
 -include ../.env
 export
 
-.PHONY: generate sqlc-verify migrate migrate-down seed test test-short vet
+.PHONY: generate sqlc-verify migrate migrate-down seed run test test-short vet
 
 generate: ## Regenerate sqlc code in internal/db
 	sqlc generate
@@ -21,6 +21,9 @@ migrate-down: ## Roll back the latest migration
 
 seed: ## Apply migrations and load the seed apparitions
 	go run ./cmd/seed
+
+run: ## Run the API server (applies migrations on startup)
+	go run ./cmd/server
 
 test: ## Unit and integration tests (integration tests need Docker)
 	go test ./...
