@@ -1,0 +1,36 @@
+.map-legend {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 0.75rem;
+  z-index: 5;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.8rem;
+}
+
+.map-legend summary {
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.map-legend ul {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.1rem 0;
+}
+
+@media (max-width: 48rem) {
+  .map-legend {
+    bottom: 3.5rem;
+  }
+}

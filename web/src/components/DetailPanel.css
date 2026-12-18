@@ -1,0 +1,106 @@
+.detail-panel {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  width: min(24rem, calc(100% - 1.5rem));
+  max-height: calc(100% - 1.5rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.detail-panel__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.detail-panel__close:hover {
+  background: var(--border);
+}
+
+.detail-panel__message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-right: 2rem;
+}
+
+.detail-panel__body h2 {
+  margin: 0 2rem 1rem 0;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.detail-panel__body h2:focus {
+  outline: none;
+}
+
+.detail-panel__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.detail-panel__facts dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.detail-panel__facts dd {
+  margin: 0;
+}
+
+.detail-panel__visionaries {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detail-panel__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+}
+
+.detail-panel__note {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.detail-panel__summary {
+  margin-bottom: 1rem;
+}
+
+.detail-panel__source {
+  width: 100%;
+}
+
+@media (max-width: 48rem) {
+  /* Bottom sheet on phones. */
+  .detail-panel {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: 70%;
+    border-radius: var(--radius) var(--radius) 0 0;
+  }
+}

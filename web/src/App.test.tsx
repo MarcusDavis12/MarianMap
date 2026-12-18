@@ -1,0 +1,96 @@
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import App from './App'
+import { ApiError, type ApiClient } from './api/client'
+import { createMockClient } from './api/mock/mockClient'
+import type { ApparitionCollection } from './api/types'
+import { renderWithProviders } from './test/render'
+
+// MapLibre needs WebGL, which jsdom lacks. Stand in a component that renders
+// each point as a button so map clicks can still be simulated.
+vi.mock('./components/MapView', () => ({
+  MapView: ({
+    data,
+    onSelect,
+  }: {
+    data?: ApparitionCollection
+    onSelect: (slug: string) => void
+  }) => (
+    <div data-testid="map">
+      {data?.features.map((f) => (
+        <button key={f.id} type="button" onClick={() => onSelect(f.properties.slug)}>
+          Map point {f.properties.title}
+        </button>
+      ))}
+    </div>
+  ),
+}))
+
+function spyClient(): ApiClient & { getApparitions: ReturnType<typeof vi.fn> } {
+  const mock = createMockClient()
+  return { ...mock, getApparitions: vi.fn(mock.getApparitions) }
+}
+
+describe('App', () => {
+  it('plots sites and opens details when a point is clicked', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    await user.click(await screen.findByRole('button', { name: 'Map point Our Lady of Knock' }))
+
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Knock' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Read more at The Miracle Hunter/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close details' }))
+    expect(screen.queryByRole('heading', { name: 'Our Lady of Knock' })).not.toBeInTheDocument()
+  })
+
+  it('debounces search before querying the API', async () => {
+    const user = userEvent.setup()
+    const client = spyClient()
+    renderWithProviders(<App />, client)
+    await screen.findByRole('button', { name: 'Map point Our Lady of Knock' })
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search' }), 'knock')
+
+    await waitFor(() =>
+      expect(client.getApparitions).toHaveBeenLastCalledWith(
+        expect.objectContaining({ q: 'knock' }),
+        expect.anything(),
+      ),
+    )
+    // One request on load and one once typing settles, not one per keystroke.
+    expect(client.getApparitions).toHaveBeenCalledTimes(2)
+    expect(
+      screen.queryByRole('button', { name: 'Map point Our Lady of Lourdes' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('opens a site from the results list', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+
+    const summary = await screen.findByText(/9 sites match/)
+    await user.click(summary)
+    const list = summary.closest('details')!
+    await user.click(within(list).getByRole('button', { name: /Our Lady of Akita/ }))
+
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toBeInTheDocument()
+  })
+
+  it('shows a friendly message when the API is unreachable', async () => {
+    const user = userEvent.setup()
+    const client = spyClient()
+    client.getApparitions.mockRejectedValueOnce(new ApiError('down', 0))
+    renderWithProviders(<App />, client)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /couldn’t reach the MarianMap server/,
+    )
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('button', { name: 'Map point Our Lady of Knock' })).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
