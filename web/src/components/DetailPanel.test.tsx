@@ -2,12 +2,12 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiError, type ApiClient } from '../api/client'
+import type { FixtureApparition } from '../api/mock/fixtures'
 import { createMockClient } from '../api/mock/mockClient'
-import type { ApparitionDetail } from '../api/types'
 import { renderWithProviders } from '../test/render'
 import { DetailPanel } from './DetailPanel'
 
-const lourdes: ApparitionDetail = {
+const lourdes: FixtureApparition = {
   slug: 'lourdes-1858',
   title: 'Our Lady of Lourdes',
   startYear: 1858,
@@ -27,7 +27,7 @@ const lourdes: ApparitionDetail = {
   sourceUrl: 'https://miraclehunter.com/marian_apparitions/approved_apparitions/lourdes/index.html',
 }
 
-function renderPanel(apparition: ApparitionDetail = lourdes, onClose = vi.fn()) {
+function renderPanel(apparition: FixtureApparition = lourdes, onClose = vi.fn()) {
   renderWithProviders(
     <DetailPanel slug={apparition.slug} onClose={onClose} />,
     createMockClient([apparition]),

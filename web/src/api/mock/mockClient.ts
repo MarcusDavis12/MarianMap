@@ -7,10 +7,10 @@ import type {
   FilterOptions,
   StatusOption,
 } from '../types'
-import { FIXTURE_APPARITIONS } from './fixtures'
+import { FIXTURE_APPARITIONS, type FixtureApparition } from './fixtures'
 
 /** Applies the same filter semantics the contract defines for the real API. */
-export function matchesQuery(site: ApparitionDetail, query: ApparitionQuery): boolean {
+export function matchesQuery(site: FixtureApparition, query: ApparitionQuery): boolean {
   const endYear = site.endYear ?? site.startYear
   if (query.from != null && endYear < query.from) return false
   if (query.to != null && site.startYear > query.to) return false
@@ -34,7 +34,7 @@ export function matchesQuery(site: ApparitionDetail, query: ApparitionQuery): bo
   return true
 }
 
-function toFeature(site: ApparitionDetail): ApparitionFeature {
+function toFeature(site: FixtureApparition): ApparitionFeature {
   return {
     type: 'Feature',
     id: site.slug,
@@ -80,12 +80,12 @@ function buildFilterOptions(sites: ApparitionDetail[]): FilterOptions {
   return {
     countries: [...countries.values()].sort((a, b) => a.name.localeCompare(b.name)),
     statuses: [...statuses.values()],
-    yearRange: { min: Math.min(...years), max: Math.max(...years) },
+    yearRange: years.length ? { min: Math.min(...years), max: Math.max(...years) } : null,
   }
 }
 
 /** An in-memory `ApiClient` backed by fixtures, used when `VITE_USE_MOCKS=true`. */
-export function createMockClient(sites: ApparitionDetail[] = FIXTURE_APPARITIONS): ApiClient {
+export function createMockClient(sites: FixtureApparition[] = FIXTURE_APPARITIONS): ApiClient {
   return {
     async getApparitions(query) {
       return {

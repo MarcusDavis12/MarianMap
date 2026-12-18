@@ -7,7 +7,10 @@ import type { ApparitionDetail } from '../types'
 
 const MIRACLE_HUNTER_INDEX = 'https://miraclehunter.com/marian_apparitions/index.html'
 
-export const FIXTURE_APPARITIONS: ApparitionDetail[] = [
+/** A fixture site; unlike real data, every fixture is geocoded. */
+export type FixtureApparition = ApparitionDetail & { lat: number; lon: number }
+
+export const FIXTURE_APPARITIONS: FixtureApparition[] = [
   {
     slug: 'guadalupe-1531',
     title: 'Our Lady of Guadalupe',
