@@ -80,7 +80,7 @@ marianmap/
   .github/workflows/
 ```
 
-## Getting started *(planned)*
+## Getting started
 
 ### Prerequisites
 
@@ -106,7 +106,7 @@ cp .env.example .env
 | --- | --- | --- |
 | `DATABASE_URL` | Postgres connection string | `postgres://marianmap:marianmap@localhost:5432/marianmap?sslmode=disable` |
 | `PORT` | API port | `8080` |
-| `CORS_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
+| `CORS_ORIGIN` | Frontend origin(s) allowed to call the API; comma-separated, `*` for any | `http://localhost:5173` |
 | `VITE_API_URL` | API base URL used by the frontend | `http://localhost:8080` |
 | `VITE_USE_MOCKS` | Serve bundled demo data instead of calling the API | `true` |
 
@@ -148,8 +148,11 @@ make generate       # or: go generate ./...
 ### 5. Run the API
 
 ```bash
-go run ./cmd/server
+cd api
+go run ./cmd/server   # or: make run
 ```
+
+The server needs `DATABASE_URL` (it exits with an error if it is missing), applies any pending migrations on startup and listens on `PORT` (default `8080`). `CORS_ORIGIN` defaults to `http://localhost:5173`, the Vite dev server. Check it with `curl localhost:8080/healthz`, which also pings the database. Stop it with Ctrl-C; it shuts down gracefully.
 
 ### 6. Run the frontend
 
@@ -183,17 +186,29 @@ web/src/
   hooks/         # small shared hooks (debouncing)
 ```
 
-## API *(planned)*
+## API
+
+The full request and response shapes are in [docs/contract.md](docs/contract.md). All endpoints are `GET`; responses are JSON, and errors are `{"error": "message"}`.
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| GET | `/api/apparitions` | GeoJSON of apparitions. Filters: `bbox`, `from`, `to`, `country`, `status`, `q` |
-| GET | `/api/apparitions/{slug}` | Details for one apparition |
-| GET | `/api/stats` | Counts by century and approval status |
-| GET | `/api/filters` | Available countries and approval statuses |
-| GET | `/healthz` | Health check |
+| GET | `/api/apparitions` | GeoJSON FeatureCollection of geocoded apparitions. Filters: `bbox`, `from`, `to`, `country`, `status`, `q` |
+| GET | `/api/apparitions/{slug}` | Details for one apparition; `404` if unknown |
+| GET | `/api/stats` | Total and counts by century and approval status |
+| GET | `/api/filters` | Countries and approval statuses with counts, and the year range |
+| GET | `/healthz` | Health check, including a database ping (`503` if the database is down) |
 
-## Testing *(planned)*
+```bash
+curl 'localhost:8080/api/apparitions?country=FR&status=vatican&from=1800&to=1900'
+curl 'localhost:8080/api/apparitions?bbox=-11,50,2,56&q=knock'
+curl localhost:8080/api/apparitions/lourdes-1858
+```
+
+Query parameters are validated strictly: a malformed `bbox`, a non-numeric or reversed year range, an unknown `status`, a `country` that is not a two-letter code, or a `q` over 100 characters gets a `400` with a message naming the problem. Country codes are case-insensitive and `q` is trimmed.
+
+The handlers live in `api/internal/api` and depend on a small `Store` interface over the sqlc queries, so they are unit tested with a fake; integration tests run the real router against PostGIS.
+
+## Testing
 
 ```bash
 cd api && go test ./...      # unit and integration tests (PostGIS tests skip if Docker is not running)
@@ -214,7 +229,7 @@ Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 - [ ] Phase 0: Repository, Docker Compose, CI
 - [x] Phase 1: Database schema and seed data
 - [ ] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
-- [ ] Phase 3: Go REST API
+- [x] Phase 3: Go REST API
 - [x] Phase 4: Map UI
 - [ ] Phase 5: Polish and stretch goals
 - [ ] Phase 6: Deployment
