@@ -183,6 +183,40 @@ func (q *Queries) ListApparitions(ctx context.Context, arg ListApparitionsParams
 	return items, nil
 }
 
+const listLocatedGeocodeQueries = `-- name: ListLocatedGeocodeQueries :many
+SELECT slug, geocode_query
+FROM apparitions
+WHERE location IS NOT NULL
+`
+
+type ListLocatedGeocodeQueriesRow struct {
+	Slug         string
+	GeocodeQuery *string
+}
+
+// Returns the geocode_query of every apparition that has a location, so the
+// ingest loader can tell whether a stored point still matches the record
+// (a NULL query means the point was set by hand or by the seed data).
+func (q *Queries) ListLocatedGeocodeQueries(ctx context.Context) ([]ListLocatedGeocodeQueriesRow, error) {
+	rows, err := q.db.Query(ctx, listLocatedGeocodeQueries)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListLocatedGeocodeQueriesRow{}
+	for rows.Next() {
+		var i ListLocatedGeocodeQueriesRow
+		if err := rows.Scan(&i.Slug, &i.GeocodeQuery); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listUngeocoded = `-- name: ListUngeocoded :many
 SELECT id, slug, place, region, country, country_code, geocode_query
 FROM apparitions

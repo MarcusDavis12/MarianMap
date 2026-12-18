@@ -97,3 +97,11 @@ UPDATE apparitions
 SET location      = ST_SetSRID(ST_MakePoint(sqlc.arg(lon)::float8, sqlc.arg(lat)::float8), 4326)::geography,
     geocode_query = sqlc.narg(geocode_query)
 WHERE id = sqlc.arg(id);
+
+-- name: ListLocatedGeocodeQueries :many
+-- Returns the geocode_query of every apparition that has a location, so the
+-- ingest loader can tell whether a stored point still matches the record
+-- (a NULL query means the point was set by hand or by the seed data).
+SELECT slug, geocode_query
+FROM apparitions
+WHERE location IS NOT NULL;
