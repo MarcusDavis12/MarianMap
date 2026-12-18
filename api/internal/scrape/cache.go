@@ -55,5 +55,10 @@ func ParseCache(dir, baseURL string, sources []Source, currentYear int) (Result,
 		}
 	}
 	res.Apparitions = Merge(all)
+	for _, a := range res.Apparitions {
+		if a.CountryCode == "" {
+			res.Warnings = append(res.Warnings, fmt.Sprintf("%s: unknown country %q, stored without a code (add it to country.go)", a.Slug, a.Country))
+		}
+	}
 	return res, nil
 }

@@ -234,7 +234,7 @@ func TestParseCache(t *testing.T) {
 	// Skipped rows are reported: Pontmain (no date), Atlantis (no year),
 	// the BC row, the century list's empty row, and the missing page.
 	joined := strings.Join(res.Warnings, "\n")
-	for _, want := range []string{"missing date", "date unknown", "BC dates", "missing place and title", "nope.html"} {
+	for _, want := range []string{"missing date", "date unknown", "BC dates", "missing place and title", "nope.html", `unknown country "Narnia"`} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("warnings missing %q:\n%s", want, joined)
 		}
