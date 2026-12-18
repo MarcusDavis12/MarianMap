@@ -1,26 +1,104 @@
+/* Layout: header across the top, sidebar on the left, map filling the rest.
+   On narrow screens the sidebar becomes a full-screen drawer behind a toggle. */
+
 .app {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 6rem 1.5rem;
-  text-align: center;
+  display: grid;
+  grid-template-columns: var(--sidebar-width) 1fr;
+  grid-template-rows: var(--header-height) 1fr;
+  grid-template-areas:
+    "header header"
+    "sidebar map";
+  height: 100%;
 }
 
-.app h1 {
-  margin: 0 0 0.75rem;
-  font-size: clamp(2.25rem, 6vw, 3.5rem);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+.app-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
 }
 
-.tagline {
-  margin: 0 auto;
-  max-width: 32rem;
-  font-size: 1.125rem;
+.app-header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
 }
 
-.status {
-  margin-top: 2.5rem;
-  font-size: 0.8125rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+.app-header__tagline {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.app-header__badge {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.app-header__toggle {
+  display: none;
+  margin-left: auto;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.map-area {
+  grid-area: map;
+  position: relative;
+  min-height: 0;
+}
+
+.credits {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.credits p + p {
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 48rem) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "header"
+      "map";
+  }
+
+  .app-header__tagline {
+    display: none;
+  }
+
+  .app-header__toggle {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: var(--header-height) 0 0 0;
+    z-index: 20;
+    border-right: none;
+  }
+
+  .sidebar[data-open="false"] {
+    display: none;
+  }
 }
