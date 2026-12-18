@@ -54,8 +54,9 @@ export interface ApparitionDetail {
   region: string | null
   country: string
   countryCode: string | null
-  lat: number
-  lon: number
+  /** Null until the site has been geocoded (such sites never reach the map). */
+  lat: number | null
+  lon: number | null
   visionaries: string[]
   approvalStatus: ApprovalStatus
   approvalStatusLabel: string
@@ -80,7 +81,8 @@ export interface StatusOption {
 export interface FilterOptions {
   countries: CountryOption[]
   statuses: StatusOption[]
-  yearRange: { min: number; max: number }
+  /** Null when no apparition has been geocoded yet. */
+  yearRange: { min: number; max: number } | null
 }
 
 /** Query parameters accepted by `GET /api/apparitions`. All are optional. */
