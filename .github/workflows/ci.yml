@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   go:
-    name: Go (vet, test, lint)
+    name: Go (sqlc, vet, test, lint)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -24,7 +24,14 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: api/go.mod
-          cache-dependency-path: api/go.mod
+          cache-dependency-path: api/go.sum
+
+      - uses: sqlc-dev/setup-sqlc@v4
+        with:
+          sqlc-version: "1.31.1"
+
+      - name: sqlc generated code is up to date
+        run: sqlc diff
 
       - name: go vet
         run: go vet ./...
