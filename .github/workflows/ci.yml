@@ -46,7 +46,7 @@ jobs:
           working-directory: api
 
   web:
-    name: Web (build, lint)
+    name: Web (build, lint, test)
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -68,3 +68,6 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Test
+        run: npm test

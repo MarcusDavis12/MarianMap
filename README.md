@@ -108,6 +108,7 @@ cp .env.example .env
 | `PORT` | API port | `8080` |
 | `CORS_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
 | `VITE_API_URL` | API base URL used by the frontend | `http://localhost:8080` |
+| `VITE_USE_MOCKS` | Serve bundled demo data instead of calling the API | `true` |
 
 ### 3. Run migrations
 
@@ -158,7 +159,29 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. The app calls the API at `VITE_API_URL` (default `http://localhost:8080`); copy `web/.env.example` to `web/.env.local` to change it.
+
+#### Demo mode without the backend
+
+Set `VITE_USE_MOCKS=true` to serve a small set of bundled fixture sites (Guadalupe, Lourdes, Knock, Fátima, Akita and a few others) instead of calling the API:
+
+```bash
+cd web
+VITE_USE_MOCKS=true npm run dev
+```
+
+The header shows a "Demo data" badge in this mode. Fixtures are tree-shaken out of normal builds.
+
+#### Frontend layout
+
+```
+web/src/
+  api/           # typed API client, TanStack Query hooks, contract types
+    mock/        # fixture data and in-memory client for VITE_USE_MOCKS
+  components/    # MapView, FilterPanel, DetailPanel, ResultsList, MapLegend, ...
+  filters/       # filter state and its mapping to API query params
+  hooks/         # small shared hooks (debouncing)
+```
 
 ## API *(planned)*
 
@@ -174,9 +197,11 @@ Open http://localhost:5173.
 
 ```bash
 cd api && go test ./...      # unit and integration tests (PostGIS tests skip if Docker is not running)
-cd web && npm test           # component tests
-cd web && npx playwright test   # end-to-end tests
+cd web && npm test           # Vitest + React Testing Library (jsdom)
+cd web && npx playwright test   # end-to-end tests (planned)
 ```
+
+The web tests cover the API client (query-string building, error handling), the filter panel, the detail panel and the app wiring. MapLibre needs WebGL, which jsdom lacks, so tests replace the map with a stub; `npm run test:watch` runs Vitest in watch mode.
 
 ## Data source and attribution
 
@@ -190,7 +215,7 @@ Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 - [x] Phase 1: Database schema and seed data
 - [ ] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
 - [ ] Phase 3: Go REST API
-- [ ] Phase 4: Map UI
+- [x] Phase 4: Map UI
 - [ ] Phase 5: Polish and stretch goals
 - [ ] Phase 6: Deployment
 - [ ] Phase 7: Capstone write-up and demo
