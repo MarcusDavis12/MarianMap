@@ -5,7 +5,7 @@
 -include ../.env
 export
 
-.PHONY: generate sqlc-verify migrate migrate-down seed run test test-short vet
+.PHONY: generate sqlc-verify migrate migrate-down seed run fetch load load-dry-run geocode test test-short vet
 
 generate: ## Regenerate sqlc code in internal/db
 	sqlc generate
@@ -24,6 +24,18 @@ seed: ## Apply migrations and load the seed apparitions
 
 run: ## Run the API server (applies migrations on startup)
 	go run ./cmd/server
+
+fetch: ## Download the source list pages into ../data/raw (rate limited)
+	go run ./cmd/ingest fetch
+
+load: ## Parse cached pages, upsert into Postgres and geocode
+	go run ./cmd/ingest load
+
+load-dry-run: ## Print the parsed apparitions as JSON without touching the database
+	go run ./cmd/ingest load --dry-run
+
+geocode: ## Geocode apparitions that have no coordinates yet
+	go run ./cmd/ingest geocode
 
 test: ## Unit and integration tests (integration tests need Docker)
 	go test ./...
