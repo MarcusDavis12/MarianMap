@@ -157,17 +157,6 @@ All apparition data comes from [The Miracle Hunter](https://miraclehunter.com/ma
 
 Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 
-## Roadmap
-
-- [ ] Phase 0: Repository, Docker Compose, CI
-- [ ] Phase 1: Database schema and seed data
-- [ ] Phase 2: Ingestion pipeline (scrape, normalize, geocode)
-- [ ] Phase 3: Go REST API
-- [ ] Phase 4: Map UI
-- [ ] Phase 5: Polish and stretch goals
-- [ ] Phase 6: Deployment
-- [ ] Phase 7: Capstone write-up and demo
-
 ## Author
 
 Marcus Davis. Built as a software engineering capstone project.
