@@ -6,11 +6,13 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/marcusdavis12/marianmap/api/internal/ratelimit"
 	"github.com/marcusdavis12/marianmap/api/internal/scrape"
 )
 
@@ -26,7 +28,6 @@ type fakeSite struct {
 type request struct {
 	path      string
 	userAgent string
-	at        time.Time
 }
 
 func newFakeSite(t *testing.T, robots string) *fakeSite {
@@ -38,7 +39,7 @@ func newFakeSite(t *testing.T, robots string) *fakeSite {
 
 func (s *fakeSite) serve(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
-	s.requests = append(s.requests, request{r.URL.Path, r.UserAgent(), time.Now()})
+	s.requests = append(s.requests, request{r.URL.Path, r.UserAgent()})
 	fail := s.failures[r.URL.Path]
 	if fail > 0 {
 		s.failures[r.URL.Path] = fail - 1
@@ -150,32 +151,51 @@ func TestFetchAllHonoursRobotsAndCaches(t *testing.T) {
 	}
 }
 
+// useFakeClock replaces f's limiter clock with one that only advances when
+// the limiter sleeps, and returns the recorded sleeps. Spacing is then exact,
+// where timing arrivals at the server would depend on scheduling.
+func useFakeClock(f *Fetcher) *[]time.Duration {
+	clock := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	var slept []time.Duration
+	f.limiter = ratelimit.NewWithClock(f.cfg.Delay,
+		func() time.Time { return clock },
+		func(_ context.Context, d time.Duration) error {
+			slept = append(slept, d)
+			clock = clock.Add(d)
+			return nil
+		})
+	return &slept
+}
+
 func TestFetchAllSpacesRequests(t *testing.T) {
 	site := newFakeSite(t, "")
-	paths := []string{"/a.html", "/b.html", "/c.html"}
-	if _, err := newTestFetcher(t, site, t.TempDir(), false).FetchAll(context.Background(), paths); err != nil {
+	f := newTestFetcher(t, site, t.TempDir(), false)
+	slept := useFakeClock(f)
+	if _, err := f.FetchAll(context.Background(), []string{"/a.html", "/b.html", "/c.html"}); err != nil {
 		t.Fatal(err)
 	}
-	reqs := site.requests
-	if len(reqs) != 4 { // robots.txt + 3 pages
-		t.Fatalf("requests = %d", len(reqs))
+	if n := len(site.paths()); n != 4 { // robots.txt + 3 pages
+		t.Fatalf("requests = %d, want 4", n)
 	}
-	for i := 1; i < len(reqs); i++ {
-		if gap := reqs[i].at.Sub(reqs[i-1].at); gap < 25*time.Millisecond {
-			t.Errorf("gap before request %d = %v, want >= 30ms (with timer slack)", i, gap)
-		}
+	// Every request after the first waits for the configured delay.
+	want := []time.Duration{f.cfg.Delay, f.cfg.Delay, f.cfg.Delay}
+	if !slices.Equal(*slept, want) {
+		t.Errorf("waits = %v, want %v", *slept, want)
 	}
 }
 
 func TestFetchAllUsesLongerCrawlDelay(t *testing.T) {
 	site := newFakeSite(t, "User-agent: *\nCrawl-delay: 0.1\n")
 	f := newTestFetcher(t, site, t.TempDir(), false)
+	slept := useFakeClock(f)
 	if _, err := f.FetchAll(context.Background(), []string{"/a.html", "/b.html"}); err != nil {
 		t.Fatal(err)
 	}
-	reqs := site.requests
-	if gap := reqs[2].at.Sub(reqs[1].at); gap < 90*time.Millisecond {
-		t.Errorf("gap = %v, want crawl-delay of 100ms", gap)
+	// The first page's slot was reserved before robots.txt was read, so the
+	// crawl-delay applies from the second page on.
+	want := []time.Duration{f.cfg.Delay, 100 * time.Millisecond}
+	if !slices.Equal(*slept, want) {
+		t.Errorf("waits = %v, want %v", *slept, want)
 	}
 }
 
