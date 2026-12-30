@@ -1,6 +1,6 @@
 # MarianMap
 
-An interactive world map of Marian apparition sites. Pan and zoom across five centuries of reported apparitions of the Virgin Mary, filter them by era, country and Church approval status, and open any site to read its history.
+An interactive world map of Marian apparition sites. Pan and zoom across nearly two thousand years of reported apparitions of the Virgin Mary, filter them by era, country and Church approval status, and open any site to read its history.
 
 > **Status:** in development as a software engineering capstone project. Sections marked *(planned)* describe the intended setup and will be updated as the code lands.
 
@@ -141,6 +141,19 @@ go run ./cmd/ingest load     # parse, normalize, upsert into Postgres, geocode (
 
 Fetching is rate limited and only needs to run once; `load` can be rerun safely from the cached HTML.
 
+The first full `load` geocodes about 1,300 places at one request per second, so it takes a while; if it is interrupted, `ingest geocode` resumes from the cached lookups.
+
+### Backing up the database
+
+A backup saves geocoding everything again. `*.dump` files are gitignored. From the repository root:
+
+```bash
+mkdir -p data/backups
+docker exec marianmap-db pg_dump -U marianmap -d marianmap -Fc > data/backups/marianmap.dump
+# restore, replacing the current contents:
+docker exec -i marianmap-db pg_restore -U marianmap -d marianmap --clean --if-exists < data/backups/marianmap.dump
+```
+
 ### Regenerating database code
 
 Queries live in `api/internal/db/queries/*.sql`. After changing them or the migrations, regenerate the Go code with [sqlc](https://sqlc.dev) (`go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest`) and commit the result; CI fails if it is stale.
@@ -237,11 +250,11 @@ Useful flags (`ingest <command> -h` lists them all):
 - *Approval status* → the contract's values. The site's own approval lists decide what counts as approved. Elsewhere the status text is read by the rules in `status.go`, which err towards "no decision": mentioning a bishop or an imprimatur is not approval, and "not established as supernatural" (undecided) is kept apart from "established as not supernatural" (negative). Lists before 1900 give no status, so those entries are "no decision / unknown" unless an approval list has them. The raw text, shortened if long, is stored as `approval_note`.
 - *Countries* → current English name and ISO code from a static table in `country.go`. Historical names map to the present-day country that holds most sites (Yugoslavia → Serbia, USSR → Russia, Holland → Netherlands, Zaire → DR Congo), with per-place overrides for sites now elsewhere (Medjugorje → Bosnia and Herzegovina). England, Scotland and Wales become the United Kingdom with the nation kept as the region. Unknown names are kept without a code and reported as warnings; add them to the table.
 - *Visionaries* are split on commas, semicolons, `&`, line breaks and "and".
-- *Slugs* are `place-startyear`, ASCII-folded (`fatima-1917`), matching most seed slugs so ingest updates those rows. A few seed sites are named differently (the seed's `guadalupe-1531` would arrive as `mexico-city-1531`), so for a clean dataset load into a database that was not seeded, or delete the seed rows first. Collisions get the country code, then a counter; slugs depend only on the set of records, not the order pages are read.
+- *Slugs* are `place-startyear`, ASCII-folded (`fatima-1917`), matching the seed slugs, so ingest updates the seed rows and keeps their hand-set coordinates. Loading into a seeded database is fine. Collisions get the country code, then a counter; slugs depend only on the set of records, not the order pages are read.
 - The same apparition on several lists (same place, country and start year, or the same apparition page, or the same named visionary on an approval list) is merged. Two apparitions at one place in one year on the *same* list stay separate if their visionaries differ. Merging keeps the most specific status (Vatican > bishop > faith expression > Coptic > traditional > negative > no decision), the apparition's own page as `source_url`, and the approval list's visionaries or else the union.
 - `summary` is always left empty: descriptive text is never copied from the source.
 
-**Geocoding** (`api/internal/geocode`) uses Nominatim at most once per second with a generic User-Agent and the `countrycodes` filter when the country is known. Queries fall back from `"place, region, country"` to `"place, country"` to `"country"`; the query that matched is stored in `geocode_query`, so a country-only (approximate) point is easy to find. Every lookup, including misses, is cached in `geocode_cache`, so reruns send no repeated requests. A reload keeps a stored location while its `geocode_query` still matches the record, and always keeps coordinates whose `geocode_query` is NULL (set by hand or by the seed).
+**Geocoding** (`api/internal/geocode`) uses Nominatim at most once per second with a generic User-Agent and the `countrycodes` filter when the country is known. Queries fall back from `"place, region, country"` to `"place, country"`, `"region, country"` and `"country"`; compound names ("Raheny / Dublin", "Robinsonville now Champion") are also tried one name at a time. The query that matched is stored in `geocode_query`. A point found only by region or country is approximate: the API marks it `approximate`, and the map fades and labels it. Every lookup, including misses, is cached in `geocode_cache`, so reruns send no repeated requests. A reload keeps a stored location while its `geocode_query` still matches the record, and always keeps coordinates whose `geocode_query` is NULL (set by hand or by the seed).
 
 **Page layouts.** The parsers were checked against the real pages on 2026-12-30, when the 16 list pages gave about 1,540 apparitions. The site uses three layouts: a table with a header row (1900 to the present), tables without one (each period before 1900), and a small table per apparition (the approval lists). Cached pages stay in the gitignored `data/raw/`; the HTML in `testdata/` and the tests is invented, so no source text is kept in the repository. If the site changes, run `go run ./cmd/ingest load -dry-run > /tmp/apparitions.json` and read the warnings on stderr; column headings are mapped in `mapping.go`, the other layouts in `layouts.go`, and the page list is in `sources.go`.
 
