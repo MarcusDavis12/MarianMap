@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { ApiError, type ApiClient } from './api/client'
 import { createMockClient } from './api/mock/mockClient'
@@ -36,6 +36,8 @@ function spyClient(): ApiClient & { getApparitions: ReturnType<typeof vi.fn> } {
   const mock = createMockClient()
   return { ...mock, getApparitions: vi.fn(mock.getApparitions) }
 }
+
+beforeEach(() => window.history.replaceState(null, '', '/'))
 
 describe('App', () => {
   it('plots sites and opens details when a point is clicked', async () => {
@@ -117,6 +119,46 @@ describe('App', () => {
     await user.click(within(results).getByRole('button', { name: /Our Lady of Akita/ }))
     expect(screen.queryByRole('region', { name: 'Statistics' })).not.toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toBeInTheDocument()
+  })
+
+  it('restores filters, view and site from the address', async () => {
+    window.history.replaceState(null, '', '/?country=FR&to=1700&site=laus-1664')
+    const client = spyClient()
+    renderWithProviders(<App />, client)
+
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Laus' })).toBeInTheDocument()
+    expect(document.title).toBe('Our Lady of Laus (1664) – MarianMap')
+    expect(screen.getByRole('region', { name: '1 site' })).toBeInTheDocument()
+    expect(client.getApparitions).toHaveBeenCalledTimes(1)
+  })
+
+  it('puts what is on screen in the address, and Back undoes opening a site', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    await screen.findByRole('region', { name: '9 sites' })
+
+    await user.click(screen.getByRole('checkbox', { name: /Vatican approved/ }))
+    await waitFor(() => expect(window.location.search).toBe('?status=vatican'))
+
+    await user.click(await screen.findByRole('button', { name: 'Map point Our Lady of Knock' }))
+    expect(window.location.search).toBe('?status=vatican&site=knock-1879')
+
+    window.history.back()
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Close details' })).not.toBeInTheDocument(),
+    )
+    expect(window.location.search).toBe('?status=vatican')
+    expect(screen.getByRole('checkbox', { name: /Vatican approved/ })).toBeChecked()
+  })
+
+  it('copies a link to one site without the current filters', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/?status=vatican&site=knock-1879')
+    renderWithProviders(<App />)
+
+    await user.click(await screen.findByRole('button', { name: 'Copy link to this site' }))
+    expect(await screen.findByText('Link copied')).toBeInTheDocument()
+    expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/?site=knock-1879`)
   })
 
   it('opens a site from the results list', async () => {

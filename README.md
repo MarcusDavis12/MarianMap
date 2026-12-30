@@ -17,11 +17,11 @@ MarianMap was inspired by National Geographic's static map of 500 years of Maria
 - A detail panel for each site: title, date, location, visionaries, approval status, and a link back to the source
 - Search by site name or place
 - A timeline of apparitions over the centuries, with a year range slider and playback
+- Shareable URLs for a filtered view or a single site
 - A statistics view of the filtered sites by century, approval status and country
 
 **Stretch goals**
 
-- Shareable URLs for a filtered view or a single site
 - An admin page for correcting coordinates and data by hand
 
 ## Tech stack
@@ -204,7 +204,23 @@ web/src/
   hooks/         # small shared hooks (debouncing)
   stats/         # counts behind the statistics view
   timeline/      # the timeline's year scale and playback
+  url/           # keeps the address in step with what is on screen
 ```
+
+#### Shareable URLs
+
+The address always describes what is on screen, using the API's parameter names. Values that make no sense are ignored.
+
+| Parameter | Meaning | Example |
+| --- | --- | --- |
+| `q` | Search text | `q=lourdes` |
+| `from`, `to` | Years | `from=1800&to=1899` |
+| `country` | Two-letter code, repeatable | `country=FR&country=PT` |
+| `status` | Approval status, repeatable | `status=vatican` |
+| `site` | The open site | `site=lourdes-1858` |
+| `view` | `stats` for the statistics view | `view=stats` |
+
+Opening a site or switching view adds a history entry, so Back works; filter changes update the current one. All parameters sit on `/`, so a static host needs no rewrite rules.
 
 ## API
 

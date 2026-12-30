@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { API_URL, USE_MOCKS } from './api/defaultClient'
 import { useApparitions, useFilterOptions } from './api/queries'
+import { CopyLinkButton } from './components/CopyLinkButton'
 import { Credits } from './components/Credits'
 import { DetailPanel } from './components/DetailPanel'
 import { FilterPanel } from './components/FilterPanel'
@@ -12,7 +13,6 @@ import { SitePicker } from './components/SitePicker'
 import { StatsView } from './components/StatsView'
 import { Timeline } from './components/Timeline'
 import {
-  EMPTY_FILTERS,
   isWithinYears,
   isYearRangeInverted,
   toApparitionQuery,
@@ -21,6 +21,8 @@ import {
 import { useDebouncedValue } from './hooks/useDebouncedValue'
 import type { ApparitionCollection, ApparitionFeature } from './api/types'
 import type { YearRange } from './timeline/usePlayback'
+import { buildSearch, parseSearch, type UrlState, type View } from './url/urlState'
+import { useUrlSync } from './url/useUrlSync'
 import './App.css'
 
 const NO_FEATURES: ApparitionFeature[] = []
@@ -29,12 +31,13 @@ const NO_FEATURES: ApparitionFeature[] = []
 const FILTER_DEBOUNCE_MS = 300
 
 function App() {
-  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  const [initial] = useState(() => parseSearch(window.location.search))
+  const [filters, setFilters] = useState<Filters>(initial.filters)
+  const [selectedSlug, setSelectedSlug] = useState(initial.site)
   // Sites sharing one map spot, listed until one is chosen elsewhere or closed.
   const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [view, setView] = useState<'map' | 'stats'>('map')
+  const [view, setView] = useState<View>(initial.view)
 
   // Typed years wait for the rest of the number; the timeline applies at once.
   const [yearsFromTimeline, setYearsFromTimeline] = useState(false)
@@ -44,6 +47,17 @@ function App() {
     useMemo(() => toApparitionQuery({ countries, statuses, q }), [countries, statuses, q]),
     FILTER_DEBOUNCE_MS,
   )
+  // The address always describes what is on screen, so it can be shared.
+  const restore = useCallback((state: UrlState) => {
+    setYearsFromTimeline(true)
+    setFilters(state.filters)
+    setSelectedSlug(state.site)
+    setView(state.view)
+    setGroupSlugs([])
+    setSidebarOpen(false)
+  }, [])
+  useUrlSync({ filters, site: selectedSlug, view }, restore)
+
   const typedYears = useMemo(() => ({ from, to }), [from, to])
   const settledYears = useDebouncedValue(typedYears, FILTER_DEBOUNCE_MS)
   const years = yearsFromTimeline ? typedYears : settledYears
@@ -137,6 +151,12 @@ function App() {
           options={filterOptions.data}
           optionsError={filterOptions.isError}
         />
+        <CopyLinkButton
+          className="sidebar__share"
+          search={buildSearch({ filters, site: null, view })}
+        >
+          Copy link to this view
+        </CopyLinkButton>
         <ResultsList
           features={features}
           selectedSlug={selectedSlug}

@@ -105,3 +105,8 @@
     border-radius: var(--radius) var(--radius) 0 0;
   }
 }
+
+.detail-panel__share {
+  display: block;
+  margin: 0.75rem auto 0;
+}

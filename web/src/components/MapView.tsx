@@ -77,7 +77,10 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     [data, selectedSlug],
   )
 
+  const [loaded, setLoaded] = useState(false)
   const focusedSlug = useRef<string | null>(null)
+  // A site named in the address when the page opened, to zoom in on.
+  const openedWith = useRef(selectedSlug)
 
   // When the selected site is off screen or would sit under the details panel,
   // move it into the part of the map that stays visible. Once per selection:
@@ -85,6 +88,7 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
   useEffect(() => {
     if (focusedSlug.current === selectedSlug) return
     if (selectedSlug === null) focusedSlug.current = null
+    if (!loaded) return
     const map = mapRef.current
     const feature = data.features.find((f) => f.properties.slug === selectedSlug)
     if (!map || !feature) return
@@ -97,7 +101,9 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
       ? [0, (-height * SHEET_SHARE) / 2]
       : [-PANEL_WIDTH_PX / 2, 0]
 
-    if (!map.getBounds().contains([longitude, latitude])) {
+    const opening = openedWith.current === selectedSlug
+    openedWith.current = null
+    if (opening || !map.getBounds().contains([longitude, latitude])) {
       const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
       map.flyTo({ center: [longitude, latitude], zoom, offset })
       return
@@ -106,7 +112,7 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     if (narrow ? y > height * (1 - SHEET_SHARE) : x > width - PANEL_WIDTH_PX) {
       map.easeTo({ center: [longitude, latitude], offset })
     }
-  }, [data, selectedSlug])
+  }, [data, selectedSlug, loaded])
 
   async function handleClick(event: MapLayerMouseEvent) {
     const feature = event.features?.[0]
@@ -151,6 +157,7 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
       onMouseEnter={() => setCursor('pointer')}
       onMouseLeave={() => setCursor(undefined)}
       onClick={(event) => void handleClick(event)}
+      onLoad={() => setLoaded(true)}
       onStyleData={tintBaseMap}
       attributionControl={false}
     >
