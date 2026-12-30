@@ -21,14 +21,39 @@ func TestQueries(t *testing.T) {
 		want []string
 	}{
 		{geocode.Location{Place: "Lourdes", Region: "Hautes-Pyrénées", Country: "France"},
-			[]string{"Lourdes, Hautes-Pyrénées, France", "Lourdes, France", "France"}},
+			[]string{"Lourdes, Hautes-Pyrénées, France", "Lourdes, France", "Hautes-Pyrénées, France", "France"}},
 		{geocode.Location{Place: "Knock", Country: "Ireland"}, []string{"Knock, Ireland", "Ireland"}},
 		{geocode.Location{Country: "Egypt"}, []string{"Egypt"}},
+		{geocode.Location{Place: "Italy", Country: "Italy"}, []string{"Italy"}},
+		{geocode.Location{Place: "Raheny / Dublin", Country: "Ireland"},
+			[]string{"Raheny / Dublin, Ireland", "Raheny, Ireland", "Dublin, Ireland", "Ireland"}},
+		{geocode.Location{Place: "Yardville/Marlboro", Region: "NJ", Country: "United States"},
+			[]string{"Yardville/Marlboro, NJ, United States", "Yardville, NJ, United States", "Marlboro, NJ, United States",
+				"Yardville/Marlboro, United States", "Yardville, United States", "Marlboro, United States",
+				"NJ, United States", "United States"}},
+		{geocode.Location{Place: "Robinsonville now Champion", Country: "United States"},
+			[]string{"Robinsonville now Champion, United States", "Champion, United States", "Robinsonville, United States", "United States"}},
+		{geocode.Location{Place: "Pleskop near Vannes", Country: "France"},
+			[]string{"Pleskop near Vannes, France", "Pleskop, France", "Vannes, France", "France"}},
 		{geocode.Location{}, nil},
 	}
 	for _, tt := range tests {
 		if got := geocode.Queries(tt.loc); !slices.Equal(got, tt.want) {
 			t.Errorf("Queries(%+v) = %q, want %q", tt.loc, got, tt.want)
+		}
+	}
+}
+
+func TestIsCoarse(t *testing.T) {
+	loc := geocode.Location{Place: "Lourdes", Region: "Hautes-Pyrénées", Country: "France"}
+	for query, want := range map[string]bool{
+		"Lourdes, Hautes-Pyrénées, France": false,
+		"Lourdes, France":                  false,
+		"Hautes-Pyrénées, France":          true,
+		"France":                           true,
+	} {
+		if got := geocode.IsCoarse(query, loc); got != want {
+			t.Errorf("IsCoarse(%q) = %v, want %v", query, got, want)
 		}
 	}
 }

@@ -32,7 +32,7 @@ type LoadStats struct {
 // GeocodeStats summarizes a GeocodeMissing run.
 type GeocodeStats struct {
 	Located  int // coordinates stored
-	Coarse   int // of Located, only the country could be found
+	Coarse   int // of Located, only the region or country could be found
 	NotFound int // no query matched; the row stays without a location
 	Failed   int // a lookup errored; retried on the next run
 }
@@ -161,9 +161,9 @@ func GeocodeMissing(ctx context.Context, q *db.Queries, g *geocode.Geocoder, log
 			return stats, fmt.Errorf("ingest: set location of %s: %w", r.Slug, err)
 		}
 		stats.Located++
-		if query == loc.Country {
+		if geocode.IsCoarse(query, loc) {
 			stats.Coarse++
-			logger.Info("only the country was found; location is approximate", "slug", r.Slug)
+			logger.Info("only the region or country was found; location is approximate", "slug", r.Slug, "query", query)
 		}
 	}
 	logger.Info("geocoding done", "located", stats.Located, "coarse", stats.Coarse,
