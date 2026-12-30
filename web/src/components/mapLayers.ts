@@ -34,16 +34,16 @@ const INK = '#13243d'
 /** At least twice the largest cluster radius, so clusters rarely overlap. */
 export const CLUSTER_RADIUS = 58
 
-/** Clusters are plain white: on this map, colour always means approval status. */
+/** Clusters are all one dark neutral: the other colours mean approval status. */
 export const clusterLayer: LayerProps = {
   id: CLUSTER_LAYER_ID,
   type: 'circle',
   filter: ['has', 'point_count'],
   paint: {
-    'circle-color': '#ffffff',
+    'circle-color': INK,
     'circle-radius': ['step', ['get', 'point_count'], 14, 10, 17, 50, 21, 250, 27],
     'circle-stroke-width': 2,
-    'circle-stroke-color': INK,
+    'circle-stroke-color': '#ffffff',
   },
 }
 
@@ -57,7 +57,7 @@ export const clusterCountLayer: LayerProps = {
     'text-size': 13,
     'text-allow-overlap': true,
   },
-  paint: { 'text-color': INK },
+  paint: { 'text-color': '#ffffff' },
 }
 
 export const pointLayer: LayerProps = {
