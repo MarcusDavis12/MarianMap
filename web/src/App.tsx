@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { API_URL, USE_MOCKS } from './api/defaultClient'
 import { useApparitions, useFilterOptions } from './api/queries'
+import type { ApparitionCollection, ApparitionFeature } from './api/types'
 import { CopyLinkButton } from './components/CopyLinkButton'
 import { Credits } from './components/Credits'
 import { DetailPanel } from './components/DetailPanel'
@@ -19,7 +20,6 @@ import {
   type Filters,
 } from './filters/filters'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
-import type { ApparitionCollection, ApparitionFeature } from './api/types'
 import type { YearRange } from './timeline/usePlayback'
 import { buildSearch, parseSearch, type UrlState, type View } from './url/urlState'
 import { useUrlSync } from './url/useUrlSync'
@@ -39,7 +39,8 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [view, setView] = useState<View>(initial.view)
 
-  // Typed years wait for the rest of the number; the timeline applies at once.
+  // Years typed in the form wait for the rest of the number; years set by the
+  // timeline or a link apply at once.
   const [yearsFromTimeline, setYearsFromTimeline] = useState(false)
 
   const { from, to, countries, statuses, q } = filters
@@ -47,6 +48,7 @@ function App() {
     useMemo(() => toApparitionQuery({ countries, statuses, q }), [countries, statuses, q]),
     FILTER_DEBOUNCE_MS,
   )
+
   // The address always describes what is on screen, so it can be shared.
   const restore = useCallback((state: UrlState) => {
     setYearsFromTimeline(true)

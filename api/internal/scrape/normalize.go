@@ -254,10 +254,11 @@ func fixCapitals(s string) string {
 
 // Merge combines records of the same apparition and returns one record per
 // apparition, with unique slugs. Two records are the same apparition when
-// they come from different lists and share a Key or link to the same
-// apparition page with nearly the same year (or see sameSeer). Within one list the site does
-// report separate apparitions at one place in one year, so there a shared Key
-// counts only if the visionaries do not tell them apart.
+// they come from different lists and share a Key, link to the same apparition
+// page with nearly the same year (samePage) or name the same person
+// (sameSeer). Within one list the site does report separate apparitions at one
+// place in one year, so there a shared Key counts only if the visionaries do
+// not tell them apart.
 //
 // When records disagree it keeps the most specific approval status (with its
 // note), a real title over one derived from the place, a link to the
@@ -320,7 +321,8 @@ func samePage(a, b Apparition) bool {
 // sameSeer decides whether an approval list's card and a row of another list
 // are one apparition despite different spellings of the place ("Bruxelles",
 // "Brussels"): both name the same person, in one country, at most two years
-// apart or with one starting during the other. Only full names count, not descriptions such as "two children".
+// apart or with one starting during the other. Only full names count, not
+// descriptions such as "two children".
 func sameSeer(a, b Apparition) bool {
 	d := a.StartYear - b.StartYear
 	near := d >= -2 && d <= 2 || a.covers(b.StartYear) || b.covers(a.StartYear)

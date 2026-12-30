@@ -1,9 +1,8 @@
 import type { ApparitionProperties, ApparitionQuery, ApprovalStatus } from '../api/types'
 
 /**
- * Everything the user can filter by. Kept as plain, serialisable data so it
- * can later be mirrored into the URL (see `toApparitionQuery`, whose output
- * `buildApparitionsQuery` already turns into a query string).
+ * Everything the user can filter by. Plain, serialisable data, so it can be
+ * mirrored into the address (see `url/urlState.ts`).
  */
 export interface Filters {
   from: number | null

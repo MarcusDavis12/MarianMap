@@ -3,6 +3,7 @@
 package geocodetest
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -83,4 +84,19 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	_ = json.NewEncoder(w).Encode(results)
+}
+
+// MemoryCache is an in-memory geocode.Cache, for tests.
+type MemoryCache map[string]geocode.CacheEntry
+
+// Get implements geocode.Cache.
+func (m MemoryCache) Get(_ context.Context, query string) (geocode.CacheEntry, bool, error) {
+	e, ok := m[query]
+	return e, ok, nil
+}
+
+// Put implements geocode.Cache.
+func (m MemoryCache) Put(_ context.Context, query string, entry geocode.CacheEntry) error {
+	m[query] = entry
+	return nil
 }

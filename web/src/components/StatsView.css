@@ -83,16 +83,13 @@
   bottom: calc(var(--axis) + var(--at) * (100% - var(--axis)));
   left: 0;
   height: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid;
+  /* The line starts after its number. */
+  border-image: linear-gradient(to right, transparent 2.5rem, var(--border) 2.5rem) 1;
   color: var(--muted);
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 0;
-}
-
-/* The line starts after its number. */
-.century-chart__tick {
-  border-image: linear-gradient(to right, transparent 2.5rem, var(--border) 2.5rem) 1;
 }
 
 .century-chart__columns {

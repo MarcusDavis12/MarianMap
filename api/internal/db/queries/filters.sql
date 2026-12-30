@@ -28,7 +28,7 @@ HAVING count(*) > 0;
 -- name: StatsByCentury :many
 -- Counts every apparition (geocoded or not) by century, for GET /api/stats.
 -- The 13th century is 1200-1299, not 1201-1300: the source groups its lists
--- that way, and a site known only by its century starts at 1200.
+-- that way, and an undated site takes the years of the list it is on.
 SELECT (start_year / 100 + 1)::int AS century, count(*) AS count
 FROM apparitions
 GROUP BY century

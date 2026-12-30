@@ -65,9 +65,15 @@ interface MapViewProps {
   onSelectGroup: (slugs: string[]) => void
 }
 
-export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSelectGroup }: MapViewProps) {
+export function MapView({
+  data = EMPTY_COLLECTION,
+  selectedSlug,
+  onSelect,
+  onSelectGroup,
+}: MapViewProps) {
   const mapRef = useRef<MapRef>(null)
   const [cursor, setCursor] = useState<string>()
+  const [loaded, setLoaded] = useState(false)
 
   const selected = useMemo<ApparitionCollection>(
     () => ({
@@ -77,7 +83,6 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     [data, selectedSlug],
   )
 
-  const [loaded, setLoaded] = useState(false)
   const focusedSlug = useRef<string | null>(null)
   // A site named in the address when the page opened, to zoom in on.
   const openedWith = useRef(selectedSlug)

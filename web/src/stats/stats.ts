@@ -36,7 +36,7 @@ function tally<K>(keys: K[]): Map<K, number> {
 
 /**
  * Counts the given sites. Centuries run 1200–1299, not 1201–1300, because the
- * source lists sites that way: one known only by its century starts at 1200.
+ * source groups its lists that way. `/api/stats` follows the same rule.
  */
 export function computeStats(features: readonly ApparitionFeature[]): Stats {
   const sites = features.map((feature) => feature.properties)
