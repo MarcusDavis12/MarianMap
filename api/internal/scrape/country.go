@@ -32,20 +32,20 @@ var countryTable = []struct {
 	code  string
 	names []string
 }{
-	{"AR", []string{"Argentina"}},
+	{"AR", []string{"Argentina", "Later Argentina"}},
 	{"AU", []string{"Australia"}},
-	{"AT", []string{"Austria", "Austria-Hungary", "Austro-Hungarian Empire"}},
+	{"AT", []string{"Austria", "Austria-Hungary", "Austro-Hungarian Empire", "Autria"}},
 	{"BE", []string{"Belgium"}},
 	{"BO", []string{"Bolivia"}},
-	{"BA", []string{"Bosnia and Herzegovina", "Bosnia-Herzegovina", "Bosnia & Herzegovina", "Bosnia"}},
+	{"BA", []string{"Bosnia and Herzegovina", "Bosnia-Herzegovina", "Bosnia & Herzegovina", "Bosnia", "Bosnia-Herzegovinia"}},
 	{"BR", []string{"Brazil", "Brasil"}},
 	{"BG", []string{"Bulgaria"}},
 	{"BI", []string{"Burundi"}},
 	{"CM", []string{"Cameroon"}},
-	{"CA", []string{"Canada"}},
-	{"CL", []string{"Chile"}},
+	{"CA", []string{"Canada", "Canda"}},
+	{"CL", []string{"Chile", "Chili"}},
 	{"CN", []string{"China", "People's Republic of China"}},
-	{"CO", []string{"Colombia"}},
+	{"CO", []string{"Colombia", "Columbia"}},
 	{"CD", []string{"Democratic Republic of the Congo", "DR Congo", "Congo-Kinshasa", "Zaire", "Belgian Congo"}},
 	{"CG", []string{"Republic of the Congo", "Congo-Brazzaville", "Congo"}},
 	{"CR", []string{"Costa Rica"}},
@@ -53,15 +53,15 @@ var countryTable = []struct {
 	{"HR", []string{"Croatia"}},
 	{"CU", []string{"Cuba"}},
 	{"CY", []string{"Cyprus"}},
-	{"CZ", []string{"Czech Republic", "Czechia", "Czechoslovakia", "Bohemia"}},
+	{"CZ", []string{"Czech Republic", "Czechia", "Czechoslovakia", "Bohemia", "Moravia"}},
 	{"DK", []string{"Denmark"}},
 	{"DO", []string{"Dominican Republic"}},
 	{"EC", []string{"Ecuador"}},
 	{"EG", []string{"Egypt"}},
-	{"SV", []string{"El Salvador"}},
+	{"SV", []string{"El Salvador", "San Salvador"}},
 	{"ET", []string{"Ethiopia"}},
 	{"FI", []string{"Finland"}},
-	{"FR", []string{"France"}},
+	{"FR", []string{"France", "Francia"}},
 	{"DE", []string{"Germany", "West Germany", "East Germany", "Prussia", "Bavaria"}},
 	{"GH", []string{"Ghana"}},
 	{"GR", []string{"Greece"}},
@@ -73,9 +73,9 @@ var countryTable = []struct {
 	{"ID", []string{"Indonesia"}},
 	{"IR", []string{"Iran", "Persia"}},
 	{"IQ", []string{"Iraq"}},
-	{"IE", []string{"Ireland", "Republic of Ireland", "Eire"}},
+	{"IE", []string{"Ireland", "Republic of Ireland", "Eire", "Irelande"}},
 	{"IL", []string{"Israel"}},
-	{"IT", []string{"Italy", "Papal States"}},
+	{"IT", []string{"Italy", "Papal States", "Italia", "Italiy"}},
 	{"JM", []string{"Jamaica"}},
 	{"JP", []string{"Japan"}},
 	{"JO", []string{"Jordan"}},
@@ -87,9 +87,9 @@ var countryTable = []struct {
 	{"LT", []string{"Lithuania"}},
 	{"LU", []string{"Luxembourg"}},
 	{"MT", []string{"Malta"}},
-	{"MX", []string{"Mexico", "New Spain"}},
+	{"MX", []string{"Mexico", "New Spain", "MX"}},
 	{"MM", []string{"Myanmar", "Burma"}},
-	{"NL", []string{"Netherlands", "The Netherlands", "Holland"}},
+	{"NL", []string{"Netherlands", "The Netherlands", "Holland", "Paesi Bassi"}},
 	{"NZ", []string{"New Zealand"}},
 	{"NI", []string{"Nicaragua"}},
 	{"NG", []string{"Nigeria"}},
@@ -100,7 +100,7 @@ var countryTable = []struct {
 	{"PA", []string{"Panama"}},
 	{"PY", []string{"Paraguay"}},
 	{"PE", []string{"Peru"}},
-	{"PH", []string{"Philippines", "The Philippines"}},
+	{"PH", []string{"Philippines", "The Philippines", "Phillipines", "Phllipines"}},
 	{"PL", []string{"Poland"}},
 	{"PT", []string{"Portugal"}},
 	{"PR", []string{"Puerto Rico"}},
@@ -113,30 +113,103 @@ var countryTable = []struct {
 	{"SK", []string{"Slovakia"}},
 	{"SI", []string{"Slovenia"}},
 	{"ZA", []string{"South Africa"}},
-	{"ES", []string{"Spain"}},
+	{"ES", []string{"Spain", "España"}},
 	{"LK", []string{"Sri Lanka", "Ceylon"}},
 	{"SE", []string{"Sweden"}},
 	{"CH", []string{"Switzerland"}},
-	{"SY", []string{"Syria"}},
+	{"SY", []string{"Syria", "Syroa"}},
 	{"TW", []string{"Taiwan", "Formosa"}},
-	{"TZ", []string{"Tanzania"}},
+	{"TZ", []string{"Tanzania", "United Republic of Tanzania"}},
 	{"TH", []string{"Thailand", "Siam"}},
 	{"TR", []string{"Turkey", "Türkiye", "Ottoman Empire"}},
 	{"UG", []string{"Uganda"}},
 	{"UA", []string{"Ukraine"}},
-	{"GB", []string{"United Kingdom", "UK", "U.K.", "Great Britain", "Britain", "England", "Scotland", "Wales", "Northern Ireland"}},
+	{"GB", []string{"United Kingdom", "UK", "U.K.", "Great Britain", "Britain", "England", "Scotland", "Wales", "Northern Ireland", "N. Ireland"}},
 	{"US", []string{"United States", "USA", "U.S.A.", "U.S.", "US", "United States of America", "America"}},
 	{"UY", []string{"Uruguay"}},
 	{"VA", []string{"Vatican City", "Holy See"}},
 	{"VE", []string{"Venezuela"}},
 	{"VN", []string{"Vietnam", "Viet Nam"}},
 	{"ZM", []string{"Zambia"}},
+	{"AL", []string{"Albania"}},
+	{"DZ", []string{"Algeria"}},
+	{"AG", []string{"Antigua and Barbuda", "Antigua"}},
+	{"BF", []string{"Burkina Faso"}},
+	{"MG", []string{"Madagascar"}},
+	{"MA", []string{"Morocco"}},
+	{"MZ", []string{"Mozambique"}},
+	{"WS", []string{"Samoa"}},
+	{"SN", []string{"Senegal"}},
+	{"TG", []string{"Togo"}},
 	{"ZW", []string{"Zimbabwe", "Rhodesia"}},
 }
 
 // ukNations are aliases of GB that are kept as the region, since they are
 // more informative than "United Kingdom" alone.
-var ukNations = map[string]bool{"england": true, "scotland": true, "wales": true, "northern ireland": true}
+var ukNations = map[string]bool{"england": true, "scotland": true, "wales": true, "northern ireland": true, "n ireland": true}
+
+// regions maps folded names of regions and cities that the source gives in
+// place of a country, as in "Cremona (Lombardy)", to the country.
+var regions = map[string]string{
+	"abruzzo":             "Italy",
+	"apulia":              "Italy",
+	"calabria":            "Italy",
+	"campania":            "Italy",
+	"emilia-romagna":      "Italy",
+	"friuli":              "Italy",
+	"lazio":               "Italy",
+	"liguria":             "Italy",
+	"lombardia":           "Italy",
+	"lombardy":            "Italy",
+	"marche":              "Italy",
+	"piedmont":            "Italy",
+	"piemonte":            "Italy",
+	"puglia":              "Italy",
+	"sardinia":            "Italy",
+	"sicily":              "Italy",
+	"trentino":            "Italy",
+	"trentino alto adige": "Italy",
+	"trento":              "Italy",
+	"tuscany":             "Italy",
+	"umbria":              "Italy",
+	"veneto":              "Italy",
+	"venice":              "Italy",
+	"florence":            "Italy",
+	"alsace":              "France",
+	"brittany":            "France",
+	"morbihan":            "France",
+	"savoy":               "France",
+	"flanders":            "Belgium",
+	"constantinople":      "Turkey",
+	"istanbul":            "Turkey",
+	"asia minor":          "Turkey",
+	"cilicia":             "Turkey",
+	"edessa":              "Turkey",
+	"rhodes":              "Greece",
+	"dalmatia":            "Croatia",
+	"siberia":             "Russia",
+	"beirut":              "Lebanon",
+	"alexandria":          "Egypt",
+	"lower egypt":         "Egypt",
+	"lucerne":             "Switzerland",
+	"tel aviv":            "Israel",
+	"nassau":              "Germany",
+}
+
+// usStates are the postal codes of the US states, matched in capitals only.
+const usStates = " AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY "
+
+// regionCountry returns the name of the country a region belongs to.
+func regionCountry(name string) (string, bool) {
+	if len(name) == 2 && strings.Contains(usStates, " "+name+" ") {
+		return "United States", true
+	}
+	if foldKey(name) == "florida" {
+		return "United States", true
+	}
+	c, ok := regions[foldKey(name)]
+	return c, ok
+}
 
 // placeOverrides fixes the country of places listed under a historical
 // state whose territory is now split. Keys are folded place names.
@@ -152,6 +225,8 @@ var placeOverrides = map[string]Country{
 	"aglona":          {Name: "Latvia", Code: "LV"},
 	"marija bistrica": {Name: "Croatia", Code: "HR"},
 	"trsat":           {Name: "Croatia", Code: "HR"},
+	"zagreb":          {Name: "Croatia", Code: "HR"},
+	"beirut":          {Name: "Lebanon", Code: "LB"},
 	"nazareth":        {Name: "Israel", Code: "IL"},
 }
 

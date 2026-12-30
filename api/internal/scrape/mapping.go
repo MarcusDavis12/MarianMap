@@ -1,16 +1,10 @@
 package scrape
 
-// This file is the single place that encodes what Miracle Hunter's list
-// pages look like. The parsers were written against synthetic fixtures
-// (testdata/*.html), not the real markup, so expect to adjust the values below
-// after the first real `ingest fetch`:
-//
-//  1. Open a few cached pages under data/raw/ and look at the <table> header
-//     cells. Add any header wording that is missing to ColumnAliases.
-//  2. Run `go run ./cmd/ingest load --dry-run` and read the warnings: rows
-//     skipped as malformed usually mean a column was not recognised.
-//  3. If the lists are not HTML tables at all, TableSelector and the header
-//     detection in parse.go are what need to change.
+// This file is the single place that maps the header wording of Miracle
+// Hunter's list tables to fields. The list pages that have no header row are
+// read by layouts.go instead. If the site changes, run
+// `go run ./cmd/ingest load -dry-run` and read the warnings: rows skipped as
+// malformed usually mean a column was not recognised.
 //
 // Nothing outside this file should hard-code column positions or wording.
 
@@ -58,7 +52,7 @@ var ColumnAliases = map[Field][]string{
 	FieldTitle:       {"title", "apparition", "name", "approved apparition", "marian apparition"},
 	FieldCountry:     {"country", "nation"},
 	FieldPlace:       {"location", "place", "site", "city", "town", "where"},
-	FieldVisionaries: {"visionaries", "visionary", "seers", "seer", "witnesses", "witness"},
+	FieldVisionaries: {"visionaries", "visionary", "people involved", "seers", "seer", "witnesses", "witness"},
 	FieldStatus:      {"status", "approval", "church status", "decision", "verdict", "recognition"},
 }
 

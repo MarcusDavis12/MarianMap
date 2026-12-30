@@ -64,8 +64,8 @@ func TestParseListFindsDataTableInsideLayoutTable(t *testing.T) {
 
 	// <br> inside a cell separates names.
 	knock := page.Rows[4]
-	if got := scrape.SplitVisionaries(knock.Cells[scrape.FieldVisionaries]); len(got) != 4 {
-		t.Errorf("knock visionaries = %q, want 4 names", got)
+	if got := scrape.SplitVisionaries(knock.Cells[scrape.FieldVisionaries]); len(got) != 3 {
+		t.Errorf("knock visionaries = %q, want 3 names ('others' is not one)", got)
 	}
 }
 

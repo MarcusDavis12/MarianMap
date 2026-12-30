@@ -22,6 +22,9 @@ type Source struct {
 	// Vatican-approved list). Empty for mixed lists such as the century
 	// lists, whose rows are classified from their own status column.
 	StatusHint string
+	// FirstYear and LastYear are the years the page covers, used for rows
+	// that have no date of their own. Zero means such rows are skipped.
+	FirstYear, LastYear int
 }
 
 // Sources lists the Miracle Hunter pages the ingest CLI fetches and loads,
@@ -40,15 +43,15 @@ var Sources = []Source{
 	{Name: "coptic", Path: "/marian_apparitions/approved_apparitions/coptic.html", StatusHint: "coptic"},
 	{Name: "traditional", Path: "/marian_apparitions/approved_apparitions/traditional.html", StatusHint: "traditional"},
 	{Name: "40-999", Path: "/marian_apparitions/approved_apparitions/apparitions_0040-0999.html"},
-	{Name: "1000-1099", Path: "/marian_apparitions/approved_apparitions/apparitions_1000-1099.html"},
-	{Name: "1100-1199", Path: "/marian_apparitions/approved_apparitions/apparitions_1100-1199.html"},
-	{Name: "1200-1299", Path: "/marian_apparitions/approved_apparitions/apparitions_1200-1299.html"},
-	{Name: "1300-1399", Path: "/marian_apparitions/approved_apparitions/apparitions_1300-1399.html"},
-	{Name: "1400-1499", Path: "/marian_apparitions/approved_apparitions/apparitions_1400-1499.html"},
-	{Name: "1500-1599", Path: "/marian_apparitions/approved_apparitions/apparitions_1500-1599.html"},
-	{Name: "1600-1699", Path: "/marian_apparitions/approved_apparitions/apparitions_1600-1699.html"},
-	{Name: "1700-1799", Path: "/marian_apparitions/approved_apparitions/apparitions_1700-1799.html"},
-	{Name: "1800-1899", Path: "/marian_apparitions/approved_apparitions/apparitions_1800-1899.html"},
+	{Name: "1000-1099", Path: "/marian_apparitions/approved_apparitions/apparitions_1000-1099.html", FirstYear: 1000, LastYear: 1099},
+	{Name: "1100-1199", Path: "/marian_apparitions/approved_apparitions/apparitions_1100-1199.html", FirstYear: 1100, LastYear: 1199},
+	{Name: "1200-1299", Path: "/marian_apparitions/approved_apparitions/apparitions_1200-1299.html", FirstYear: 1200, LastYear: 1299},
+	{Name: "1300-1399", Path: "/marian_apparitions/approved_apparitions/apparitions_1300-1399.html", FirstYear: 1300, LastYear: 1399},
+	{Name: "1400-1499", Path: "/marian_apparitions/approved_apparitions/apparitions_1400-1499.html", FirstYear: 1400, LastYear: 1499},
+	{Name: "1500-1599", Path: "/marian_apparitions/approved_apparitions/apparitions_1500-1599.html", FirstYear: 1500, LastYear: 1599},
+	{Name: "1600-1699", Path: "/marian_apparitions/approved_apparitions/apparitions_1600-1699.html", FirstYear: 1600, LastYear: 1699},
+	{Name: "1700-1799", Path: "/marian_apparitions/approved_apparitions/apparitions_1700-1799.html", FirstYear: 1700, LastYear: 1799},
+	{Name: "1800-1899", Path: "/marian_apparitions/approved_apparitions/apparitions_1800-1899.html", FirstYear: 1800, LastYear: 1899},
 	{Name: "1900-present", Path: "/marian_apparitions/unapproved_apparitions/index.html"},
 }
 
