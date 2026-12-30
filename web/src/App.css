@@ -88,6 +88,11 @@
   background: var(--surface);
 }
 
+.sidebar__share {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+}
+
 .map-column {
   grid-area: map;
   display: flex;

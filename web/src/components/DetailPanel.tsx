@@ -4,6 +4,9 @@ import { useApparition } from '../api/queries'
 import { STATUS_META } from '../api/status'
 import type { ApparitionDetail } from '../api/types'
 import { formatLocation, formatYears } from '../format'
+import { EMPTY_FILTERS } from '../filters/filters'
+import { buildSearch } from '../url/urlState'
+import { CopyLinkButton } from './CopyLinkButton'
 import './DetailPanel.css'
 
 interface DetailPanelProps {
@@ -69,6 +72,15 @@ export function ApparitionDetails({ apparition, headingId }: ApparitionDetailsPr
     headingRef.current?.focus()
   }, [apparition.slug])
 
+  // Names the site in the tab, bookmarks and the browser history.
+  useEffect(() => {
+    const before = document.title
+    document.title = `${apparition.title} (${apparition.startYear}) – MarianMap`
+    return () => {
+      document.title = before
+    }
+  }, [apparition.title, apparition.startYear])
+
   const statusColor = STATUS_META[apparition.approvalStatus]?.color
 
   return (
@@ -127,6 +139,12 @@ export function ApparitionDetails({ apparition, headingId }: ApparitionDetailsPr
         Read more at The Miracle Hunter
         <span className="visually-hidden"> (opens in a new tab)</span>
       </a>
+      <CopyLinkButton
+        className="detail-panel__share"
+        search={buildSearch({ filters: EMPTY_FILTERS, site: apparition.slug, view: 'map' })}
+      >
+        Copy link to this site
+      </CopyLinkButton>
     </article>
   )
 }
