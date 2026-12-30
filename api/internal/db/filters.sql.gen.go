@@ -103,7 +103,7 @@ func (q *Queries) ListFilterStatuses(ctx context.Context) ([]ListFilterStatusesR
 }
 
 const statsByCentury = `-- name: StatsByCentury :many
-SELECT ((start_year - 1) / 100 + 1)::int AS century, count(*) AS count
+SELECT (start_year / 100 + 1)::int AS century, count(*) AS count
 FROM apparitions
 GROUP BY century
 ORDER BY century
@@ -115,6 +115,8 @@ type StatsByCenturyRow struct {
 }
 
 // Counts every apparition (geocoded or not) by century, for GET /api/stats.
+// The 13th century is 1200-1299, not 1201-1300: the source groups its lists
+// that way, and a site known only by its century starts at 1200.
 func (q *Queries) StatsByCentury(ctx context.Context) ([]StatsByCenturyRow, error) {
 	rows, err := q.db.Query(ctx, statsByCentury)
 	if err != nil {
