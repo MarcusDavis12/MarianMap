@@ -24,28 +24,32 @@ type Source struct {
 	StatusHint string
 }
 
-// Sources lists the Miracle Hunter pages the ingest CLI fetches and loads.
+// Sources lists the Miracle Hunter pages the ingest CLI fetches and loads,
+// taken from the site's own navigation menu (checked 2026-12-30). Category
+// lists come before the year lists so that, when the same apparition appears
+// on several pages, the more specific page is seen first.
 //
-// These paths are a best guess at the site's layout and have NOT been checked
-// against the live site (the CLI was built without contacting it). After the
-// first `ingest fetch`, compare them with the links on
-// https://www.miraclehunter.com/marian_apparitions/index.html and correct any
-// that 404. Category lists come before century lists so that, when the same
-// apparition appears on several pages, the more specific page is seen first.
+// The 1900-present list lives under "unapproved_apparitions" but covers every
+// status. approved_apparitions/index.html is an older copy of the same list
+// with uncorrected dates and places, so it is left out: loading both would
+// create duplicates.
 var Sources = []Source{
-	{Name: "vatican", Path: "/marian_apparitions/approved_apparitions/index.html", StatusHint: "vatican"},
+	{Name: "vatican", Path: "/marian_apparitions/approved_apparitions/vatican.html", StatusHint: "vatican"},
 	{Name: "bishop", Path: "/marian_apparitions/approved_apparitions/bishop.html", StatusHint: "bishop"},
+	{Name: "faith-expression", Path: "/marian_apparitions/approved_apparitions/faith-expression.html", StatusHint: "faith_expression"},
 	{Name: "coptic", Path: "/marian_apparitions/approved_apparitions/coptic.html", StatusHint: "coptic"},
 	{Name: "traditional", Path: "/marian_apparitions/approved_apparitions/traditional.html", StatusHint: "traditional"},
-	{Name: "negative", Path: "/marian_apparitions/unapproved_apparitions/negative.html", StatusHint: "negative"},
-	{Name: "no-decision", Path: "/marian_apparitions/unapproved_apparitions/index.html", StatusHint: "no_decision"},
-	{Name: "before-1500", Path: "/marian_apparitions/apparitions_by_century/before_1500.html"},
-	{Name: "16th-century", Path: "/marian_apparitions/apparitions_by_century/16th_century.html"},
-	{Name: "17th-century", Path: "/marian_apparitions/apparitions_by_century/17th_century.html"},
-	{Name: "18th-century", Path: "/marian_apparitions/apparitions_by_century/18th_century.html"},
-	{Name: "19th-century", Path: "/marian_apparitions/apparitions_by_century/19th_century.html"},
-	{Name: "20th-century", Path: "/marian_apparitions/apparitions_by_century/20th_century.html"},
-	{Name: "21st-century", Path: "/marian_apparitions/apparitions_by_century/21st_century.html"},
+	{Name: "40-999", Path: "/marian_apparitions/approved_apparitions/apparitions_0040-0999.html"},
+	{Name: "1000-1099", Path: "/marian_apparitions/approved_apparitions/apparitions_1000-1099.html"},
+	{Name: "1100-1199", Path: "/marian_apparitions/approved_apparitions/apparitions_1100-1199.html"},
+	{Name: "1200-1299", Path: "/marian_apparitions/approved_apparitions/apparitions_1200-1299.html"},
+	{Name: "1300-1399", Path: "/marian_apparitions/approved_apparitions/apparitions_1300-1399.html"},
+	{Name: "1400-1499", Path: "/marian_apparitions/approved_apparitions/apparitions_1400-1499.html"},
+	{Name: "1500-1599", Path: "/marian_apparitions/approved_apparitions/apparitions_1500-1599.html"},
+	{Name: "1600-1699", Path: "/marian_apparitions/approved_apparitions/apparitions_1600-1699.html"},
+	{Name: "1700-1799", Path: "/marian_apparitions/approved_apparitions/apparitions_1700-1799.html"},
+	{Name: "1800-1899", Path: "/marian_apparitions/approved_apparitions/apparitions_1800-1899.html"},
+	{Name: "1900-present", Path: "/marian_apparitions/unapproved_apparitions/index.html"},
 }
 
 // URL returns the absolute URL of the source relative to base.

@@ -42,7 +42,7 @@ func TestFetchThenDryRunLoad(t *testing.T) {
 	if err == nil {
 		t.Fatal("fetch: want an error for the sources that 404")
 	}
-	if _, statErr := os.Stat(scrape.CachePath(cache, "/marian_apparitions/approved_apparitions/index.html")); statErr != nil {
+	if _, statErr := os.Stat(scrape.CachePath(cache, "/marian_apparitions/approved_apparitions/vatican.html")); statErr != nil {
 		t.Fatalf("vatican page not cached: %v\n%s", statErr, stderr.String())
 	}
 
