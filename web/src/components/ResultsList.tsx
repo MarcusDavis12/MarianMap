@@ -1,7 +1,11 @@
-import { memo } from 'react'
+import { memo, useId, useState } from 'react'
+import { STATUS_META } from '../api/status'
 import type { ApparitionFeature } from '../api/types'
 import { formatYears } from '../format'
 import './ResultsList.css'
+
+/** How many sites are listed at first, and added by each "Show more". */
+const PAGE_SIZE = 100
 
 interface SiteListProps {
   features: ApparitionFeature[]
@@ -9,47 +13,72 @@ interface SiteListProps {
   onSelect: (slug: string) => void
 }
 
-/** Sites as buttons, oldest first. */
+/** Sites as buttons, oldest first, a page at a time. */
 export function SiteList({ features, selectedSlug, onSelect }: SiteListProps) {
+  // A new set of sites starts again from the first page.
+  const [page, setPage] = useState({ features, shown: PAGE_SIZE })
+  const shown = page.features === features ? page.shown : PAGE_SIZE
+
   const sorted = [...features].sort(
     (a, b) =>
       a.properties.startYear - b.properties.startYear ||
       a.properties.title.localeCompare(b.properties.title),
   )
+  const remaining = sorted.length - shown
 
   return (
-    <ul className="site-list">
-      {sorted.map(({ properties: site }) => (
-        <li key={site.slug}>
-          <button
-            type="button"
-            aria-current={site.slug === selectedSlug || undefined}
-            onClick={() => onSelect(site.slug)}
-          >
-            <span className="site-list__title">{site.title}</span>
-            <span className="site-list__meta">
-              {site.place}, {site.country} · {formatYears(site.startYear, site.endYear)}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className="site-list">
+        {sorted.slice(0, shown).map(({ properties: site }) => (
+          <li key={site.slug}>
+            <button
+              type="button"
+              aria-current={site.slug === selectedSlug || undefined}
+              onClick={() => onSelect(site.slug)}
+            >
+              <span className="site-list__years">{formatYears(site.startYear, site.endYear)}</span>
+              <span className="site-list__site">
+                <span className="site-list__title">{site.title}</span>
+                <span className="site-list__meta">
+                  {site.title === site.place ? site.country : `${site.place}, ${site.country}`}
+                </span>
+              </span>
+              <span
+                className="swatch"
+                style={{ backgroundColor: STATUS_META[site.approvalStatus]?.color }}
+                aria-hidden="true"
+              />
+              <span className="visually-hidden">{STATUS_META[site.approvalStatus]?.label}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {remaining > 0 && (
+        <button
+          type="button"
+          className="button button--secondary site-list__more"
+          onClick={() => setPage({ features, shown: shown + PAGE_SIZE })}
+        >
+          Show {Math.min(PAGE_SIZE, remaining)} more
+        </button>
+      )}
+    </>
   )
 }
 
 /**
  * The matching sites as a plain list: a keyboard- and screen-reader-friendly
- * way to reach every site the map shows. Memoized because the full dataset
- * makes it long.
+ * way to reach every site the map shows. Memoized because it can be long.
  */
 export const ResultsList = memo(function ResultsList(props: SiteListProps) {
+  const headingId = useId()
   const count = props.features.length
   return (
-    <details className="results-list">
-      <summary>
-        {count} {count === 1 ? 'site' : 'sites'} match
-      </summary>
+    <section className="results-list" aria-labelledby={headingId}>
+      <h2 id={headingId}>
+        {count.toLocaleString('en')} {count === 1 ? 'site' : 'sites'}
+      </h2>
       {count > 0 && <SiteList {...props} />}
-    </details>
+    </section>
   )
 })

@@ -9,10 +9,12 @@ import Map, {
   Source,
   type MapLayerMouseEvent,
   type MapRef,
+  type MapStyleDataEvent,
 } from 'react-map-gl/maplibre'
 import type { ApparitionCollection } from '../api/types'
 import {
   CLUSTER_LAYER_ID,
+  CLUSTER_RADIUS,
   MAX_ZOOM,
   POINT_LAYER_ID,
   SELECTED_SOURCE_ID,
@@ -20,6 +22,7 @@ import {
   clusterCountLayer,
   clusterLayer,
   pointLayer,
+  selectedHaloLayer,
   selectedPointLayer,
 } from './mapLayers'
 
@@ -34,7 +37,20 @@ const maplibre = import('maplibre-gl').then((lib) => {
 })
 
 /** Free OpenStreetMap-based vector style; no API key required. */
-const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
+
+/** Tints of the base style's own layers, so land and sea fit the app's palette. */
+const BASE_COLORS = [
+  ['background', 'background-color', '#f4f6f8'],
+  ['water', 'fill-color', '#c9d9ea'],
+] as const
+
+/** Matches the layout breakpoint in App.css. */
+const NARROW_SCREEN_PX = 768
+/** Width the details panel takes on the right of a wide map, with its margins. */
+const PANEL_WIDTH_PX = 408
+/** Share of a narrow map that the details sheet can cover, from the bottom. */
+const SHEET_SHARE = 0.7
 
 const INITIAL_VIEW = { longitude: 10, latitude: 25, zoom: 1.4 }
 const FOCUS_ZOOM = 5
@@ -61,16 +77,28 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     [data, selectedSlug],
   )
 
-  // When a site is selected from outside the map (e.g. the results list) and
-  // it is off screen, bring it into view.
+  // When the selected site is off screen or would sit under the details panel,
+  // move it into the part of the map that stays visible.
   useEffect(() => {
     const map = mapRef.current
     const feature = data.features.find((f) => f.properties.slug === selectedSlug)
     if (!map || !feature) return
 
     const [longitude, latitude] = feature.geometry.coordinates
+    const { clientWidth: width, clientHeight: height } = map.getContainer()
+    const narrow = window.innerWidth <= NARROW_SCREEN_PX
+    const offset: [number, number] = narrow
+      ? [0, (-height * SHEET_SHARE) / 2]
+      : [-PANEL_WIDTH_PX / 2, 0]
+
     if (!map.getBounds().contains([longitude, latitude])) {
-      map.flyTo({ center: [longitude, latitude], zoom: Math.max(map.getZoom(), FOCUS_ZOOM) })
+      const zoom = Math.max(map.getZoom(), FOCUS_ZOOM)
+      map.flyTo({ center: [longitude, latitude], zoom, offset })
+      return
+    }
+    const { x, y } = map.project([longitude, latitude])
+    if (narrow ? y > height * (1 - SHEET_SHARE) : x > width - PANEL_WIDTH_PX) {
+      map.easeTo({ center: [longitude, latitude], offset })
     }
   }, [data, selectedSlug])
 
@@ -96,6 +124,14 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     }
   }
 
+  function tintBaseMap({ target: map }: MapStyleDataEvent) {
+    for (const [layer, property, color] of BASE_COLORS) {
+      if (map.getLayer(layer) && map.getPaintProperty(layer, property) !== color) {
+        map.setPaintProperty(layer, property, color)
+      }
+    }
+  }
+
   return (
     <Map
       ref={mapRef}
@@ -109,9 +145,10 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
       onMouseEnter={() => setCursor('pointer')}
       onMouseLeave={() => setCursor(undefined)}
       onClick={(event) => void handleClick(event)}
+      onStyleData={tintBaseMap}
       attributionControl={false}
     >
-      <NavigationControl position="top-right" />
+      <NavigationControl position="top-left" />
       <AttributionControl
         position="bottom-right"
         compact
@@ -123,13 +160,14 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
         data={data}
         cluster
         clusterMaxZoom={MAX_ZOOM}
-        clusterRadius={45}
+        clusterRadius={CLUSTER_RADIUS}
       >
         <Layer {...clusterLayer} />
         <Layer {...clusterCountLayer} />
         <Layer {...pointLayer} />
       </Source>
       <Source id={SELECTED_SOURCE_ID} type="geojson" data={selected}>
+        <Layer {...selectedHaloLayer} />
         <Layer {...selectedPointLayer} />
       </Source>
     </Map>

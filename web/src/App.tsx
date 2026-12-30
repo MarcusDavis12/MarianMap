@@ -98,7 +98,7 @@ function App() {
           onSelect={selectFromMap}
           onSelectGroup={openGroup}
         />
-        <MapLegend />
+        <MapLegend always={filterOptions.isError} />
         <MapStatus
           isPending={apparitions.isPending}
           isFetching={apparitions.isFetching}

@@ -96,6 +96,23 @@ describe('FilterPanel', () => {
     expect(lastCall(onChange).countries).toEqual(['PT'])
   })
 
+  it('narrows the country list by name, ignoring accents and case', async () => {
+    const { user } = renderPanel()
+
+    await user.click(screen.getByText('Country'))
+    await user.type(screen.getByRole('searchbox', { name: 'Find a country' }), 'PÓRT')
+    expect(screen.getByRole('checkbox', { name: /Portugal/ })).toBeInTheDocument()
+    expect(screen.queryByRole('checkbox', { name: /France/ })).not.toBeInTheDocument()
+
+    await user.type(screen.getByRole('searchbox', { name: 'Find a country' }), 'x')
+    expect(screen.getByRole('status')).toHaveTextContent('No country matches')
+  })
+
+  it('names the chosen countries while the list is closed', () => {
+    renderPanel({ ...EMPTY_FILTERS, countries: ['FR', 'PT'] })
+    expect(screen.getByText('France, Portugal')).toBeInTheDocument()
+  })
+
   it('flags an inverted year range', () => {
     renderPanel({ ...EMPTY_FILTERS, from: 1950, to: 1900 })
 

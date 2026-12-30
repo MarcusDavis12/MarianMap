@@ -17,18 +17,20 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0 1rem;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--brand);
 }
 
 .app-header h1 {
   margin: 0;
-  font-size: 1.25rem;
-  letter-spacing: -0.01em;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .app-header__tagline {
-  color: var(--muted);
+  padding-top: 0.2rem;
+  color: var(--brand-muted);
   font-size: 0.9rem;
 }
 
@@ -44,14 +46,16 @@
 .app-header__toggle {
   display: none;
   margin-left: auto;
+  border-color: var(--brand-muted);
+  background: transparent;
+  color: #fff;
 }
 
 .sidebar {
   grid-area: sidebar;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
+  padding: 1rem 1rem 0;
   overflow-y: auto;
   border-right: 1px solid var(--border);
   background: var(--surface);
@@ -65,7 +69,7 @@
 
 .credits {
   margin-top: auto;
-  padding-top: 0.75rem;
+  padding: 0.75rem 0 1rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.8rem;

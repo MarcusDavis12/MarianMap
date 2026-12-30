@@ -29,13 +29,14 @@
   padding: 0.1rem 0;
 }
 
+@media (min-width: 48.01rem) {
+  .map-legend[data-always="false"] {
+    display: none;
+  }
+}
+
 @media (max-width: 48rem) {
   .map-legend {
     bottom: 3.5rem;
   }
-}
-
-.map-legend__approximate {
-  background: var(--muted);
-  opacity: 0.45;
 }

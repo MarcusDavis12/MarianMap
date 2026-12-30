@@ -28,16 +28,22 @@ const statusColor = [
   FALLBACK_STATUS_COLOR,
 ] as unknown as ExpressionSpecification
 
+/** Dark blue-grey for clusters and the selection halo; no status uses it. */
+const INK = '#13243d'
+
+/** At least twice the largest cluster radius, so clusters rarely overlap. */
+export const CLUSTER_RADIUS = 58
+
+/** Clusters are plain white: on this map, colour always means approval status. */
 export const clusterLayer: LayerProps = {
   id: CLUSTER_LAYER_ID,
   type: 'circle',
   filter: ['has', 'point_count'],
   paint: {
-    'circle-color': ['step', ['get', 'point_count'], '#8b5cf6', 10, '#6d28d9', 50, '#4c1d95'],
-    'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 50, 30],
+    'circle-color': '#ffffff',
+    'circle-radius': ['step', ['get', 'point_count'], 14, 10, 17, 50, 21, 250, 27],
     'circle-stroke-width': 2,
-    'circle-stroke-color': '#ffffff',
-    'circle-opacity': 0.9,
+    'circle-stroke-color': INK,
   },
 }
 
@@ -51,7 +57,7 @@ export const clusterCountLayer: LayerProps = {
     'text-size': 13,
     'text-allow-overlap': true,
   },
-  paint: { 'text-color': '#ffffff' },
+  paint: { 'text-color': INK },
 }
 
 export const pointLayer: LayerProps = {
@@ -67,14 +73,23 @@ export const pointLayer: LayerProps = {
   },
 }
 
-/** A ring drawn around the currently selected site (or the cluster holding it). */
+/**
+ * The selected site, drawn above everything else: a halo, then its own point.
+ * The point is filled in so it cannot be mistaken for a cluster.
+ */
+export const selectedHaloLayer: LayerProps = {
+  id: 'apparition-selected-halo',
+  type: 'circle',
+  paint: {
+    'circle-radius': 13,
+    'circle-color': '#ffffff',
+    'circle-stroke-width': 3,
+    'circle-stroke-color': INK,
+  },
+}
+
 export const selectedPointLayer: LayerProps = {
   id: 'apparition-selected',
   type: 'circle',
-  paint: {
-    'circle-radius': 12,
-    'circle-color': 'rgba(0, 0, 0, 0)',
-    'circle-stroke-width': 3,
-    'circle-stroke-color': '#14121a',
-  },
+  paint: { 'circle-radius': 8, 'circle-color': statusColor },
 }
