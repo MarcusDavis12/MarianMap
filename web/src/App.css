@@ -43,9 +43,36 @@
   font-weight: 600;
 }
 
+.app-header__views {
+  display: flex;
+  margin-left: auto;
+}
+
+.app-header__views button {
+  padding: 0.35rem 0.8rem;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--brand-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-header__views button:hover {
+  color: #fff;
+}
+
+.app-header__views button[aria-current="page"] {
+  background: rgb(255 255 255 / 0.16);
+  color: #fff;
+}
+
+.app-header :focus-visible {
+  outline-color: #fff;
+}
+
 .app-header__toggle {
   display: none;
-  margin-left: auto;
   border-color: var(--brand-muted);
   background: transparent;
   color: #fff;
@@ -75,6 +102,12 @@
   min-height: 0;
 }
 
+.map-layer {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+
 .credits {
   margin-top: auto;
   padding: 0.75rem 0 1rem;
@@ -89,10 +122,24 @@
 
 @media (max-width: 48rem) {
   .app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "header"
       "map";
+  }
+
+  .app-header {
+    gap: 0.4rem;
+    padding: 0 0.75rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.4rem;
+  }
+
+  .app-header__views button,
+  .app-header__toggle {
+    padding: 0.35rem 0.6rem;
   }
 
   .app-header__tagline {

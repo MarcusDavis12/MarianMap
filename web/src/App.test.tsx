@@ -101,6 +101,24 @@ describe('App', () => {
     expect(client.getApparitions).toHaveBeenCalledTimes(1)
   })
 
+  it('shows statistics for the filtered sites, and returns to the map for a site', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    const results = await screen.findByRole('region', { name: '9 sites' })
+
+    await user.click(screen.getByRole('button', { name: 'Stats' }))
+    const stats = screen.getByRole('region', { name: 'Statistics' })
+    const row = () => within(stats).getByRole('row', { name: /Approved by local bishop/ })
+    expect(row()).toHaveTextContent('444%')
+
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'From' }), { target: { value: '1970' } })
+    await waitFor(() => expect(row()).toHaveTextContent('267%'))
+
+    await user.click(within(results).getByRole('button', { name: /Our Lady of Akita/ }))
+    expect(screen.queryByRole('region', { name: 'Statistics' })).not.toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toBeInTheDocument()
+  })
+
   it('opens a site from the results list', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)

@@ -2,7 +2,8 @@
   position: absolute;
   top: 0.75rem;
   left: 50%;
-  z-index: 6;
+  /* Above the statistics as well as the map. */
+  z-index: 12;
   max-width: min(28rem, calc(100% - 6rem));
   padding: 0.5rem 0.9rem;
   transform: translateX(-50%);
