@@ -200,6 +200,9 @@ func TestLoadFixturesEndToEndIsIdempotent(t *testing.T) {
 	if garabandal.Lat == nil || *garabandal.Lat != 43.2963 || deref(garabandal.GeocodeQuery) != "Garabandal, Spain" {
 		t.Errorf("garabandal location = %v, query %q", garabandal.Lat, deref(garabandal.GeocodeQuery))
 	}
+	if garabandal.Approximate {
+		t.Error("a place-level location should not be marked approximate")
+	}
 	if garabandal.Summary != nil || garabandal.ApprovalStatus != scrape.StatusNegative {
 		t.Errorf("garabandal = %+v", garabandal)
 	}
@@ -280,6 +283,9 @@ func TestLoadWithoutGeocoderKeepsLocations(t *testing.T) {
 	}
 	if deref(japan.GeocodeQuery) != "Japan" || japan.Lat == nil {
 		t.Errorf("coarse result not stored with its query: %q %v", deref(japan.GeocodeQuery), japan.Lat)
+	}
+	if !japan.Approximate {
+		t.Error("a country-level location should be marked approximate")
 	}
 }
 
