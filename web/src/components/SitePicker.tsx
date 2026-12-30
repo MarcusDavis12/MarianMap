@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ApparitionFeature } from '../api/types'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 import { SiteList } from './ResultsList'
 
 interface SitePickerProps {
@@ -13,17 +14,11 @@ export function SitePicker({ features, onSelect, onClose }: SitePickerProps) {
   const headingId = useId()
   const headingRef = useRef<HTMLHeadingElement>(null)
 
+  useEscapeKey(onClose)
+
   useEffect(() => {
     headingRef.current?.focus()
   }, [features])
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
 
   return (
     <aside className="detail-panel" aria-labelledby={headingId}>

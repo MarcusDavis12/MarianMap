@@ -41,8 +41,8 @@ const maxNameLen = 80
 
 // SplitVisionaries turns a visionaries cell into a list of names, trimmed,
 // de-duplicated (case-insensitively, keeping the first spelling) and in
-// source order. Remarks in parentheses and descriptions that follow a name ("Simone,
-// a blind beggar") are dropped; a description standing alone ("two
+// source order. Remarks in parentheses and descriptions that follow a name
+// ("Simone, a blind beggar") are dropped; a description standing alone ("two
 // shepherdesses") is kept. It always returns a non-nil slice, as the database
 // column is NOT NULL.
 func SplitVisionaries(cell string) []string {

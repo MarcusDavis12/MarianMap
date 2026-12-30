@@ -97,7 +97,7 @@ func runFetch(ctx context.Context, args []string, env func(string, string) strin
 	fs := newFlagSet("fetch", "[flags] [extra-path ...]", stderr)
 	baseURL := fs.String("base-url", env("INGEST_BASE_URL", scrape.DefaultBaseURL), "site to fetch from")
 	cacheDir := fs.String("cache-dir", env("INGEST_CACHE_DIR", defaultCacheDir()), "directory to cache pages in")
-	delay := fs.Duration("delay", 2*time.Second, "minimum time between requests, at least 2s for the real site (a longer robots.txt Crawl-delay wins)")
+	delay := fs.Duration("delay", minSourceDelay, "minimum time between requests, at least 2s for the real site (a longer robots.txt Crawl-delay wins)")
 	retries := fs.Int("retries", 3, "retries for a request that fails with 429, 5xx or a network error")
 	refresh := fs.Bool("refresh", false, "download pages again even if they are cached")
 	userAgent := fs.String("user-agent", fetch.DefaultUserAgent, "User-Agent header to send")
@@ -204,7 +204,7 @@ type geocodeFlags struct {
 func addGeocodeFlags(fs *flag.FlagSet, env func(string, string) string) geocodeFlags {
 	return geocodeFlags{
 		url:      fs.String("nominatim-url", env("NOMINATIM_URL", geocode.DefaultNominatimURL), "Nominatim base URL"),
-		interval: fs.Duration("geocode-interval", time.Second, "minimum time between geocoding requests"),
+		interval: fs.Duration("geocode-interval", minNominatimInterval, "minimum time between geocoding requests"),
 	}
 }
 

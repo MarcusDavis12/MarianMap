@@ -60,6 +60,11 @@ body,
   height: 100%;
 }
 
+/* The app fills the window and its panels scroll, so the page must not bounce. */
+html {
+  overscroll-behavior-y: none;
+}
+
 body {
   margin: 0;
 }
@@ -148,6 +153,11 @@ input[aria-invalid="true"] {
   box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
 }
 
+.swatch--approximate {
+  background: var(--muted);
+  opacity: 0.45;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -158,11 +168,6 @@ input[aria-invalid="true"] {
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-.swatch--approximate {
-  background: var(--muted);
-  opacity: 0.45;
 }
 
 .link-button {
@@ -181,9 +186,4 @@ input[aria-invalid="true"] {
   text-decoration: none;
   opacity: 0.6;
   cursor: default;
-}
-
-/* The app fills the window and its panels scroll, so the page must not bounce. */
-html {
-  overscroll-behavior-y: none;
 }

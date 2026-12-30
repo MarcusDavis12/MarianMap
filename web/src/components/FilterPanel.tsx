@@ -136,7 +136,10 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
                     aria-hidden="true"
                   />
                   <span className="filter-panel__label">{status.label}</span>
-                  <span className="filter-panel__count">{status.count}<span className="visually-hidden"> sites</span></span>
+                  <span className="filter-panel__count">
+                    {status.count}
+                    <span className="visually-hidden"> sites</span>
+                  </span>
                 </label>
               </li>
             ))}

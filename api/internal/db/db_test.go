@@ -493,7 +493,7 @@ func TestFilterOptions(t *testing.T) {
 
 func TestStats(t *testing.T) {
 	ctx, q := setup(t)
-	// A site known only as "13th century" is stored as 1200-1299.
+	// An undated site on the 13th-century list is stored as 1200-1299.
 	end := int32(1299)
 	if _, err := q.UpsertApparition(ctx, db.UpsertApparitionParams{
 		Slug: "somewhere-1200", Title: "Somewhere", StartYear: 1200, EndYear: &end,

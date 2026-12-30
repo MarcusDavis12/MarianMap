@@ -116,7 +116,7 @@ type StatsByCenturyRow struct {
 
 // Counts every apparition (geocoded or not) by century, for GET /api/stats.
 // The 13th century is 1200-1299, not 1201-1300: the source groups its lists
-// that way, and a site known only by its century starts at 1200.
+// that way, and an undated site takes the years of the list it is on.
 func (q *Queries) StatsByCentury(ctx context.Context) ([]StatsByCenturyRow, error) {
 	rows, err := q.db.Query(ctx, statsByCentury)
 	if err != nil {

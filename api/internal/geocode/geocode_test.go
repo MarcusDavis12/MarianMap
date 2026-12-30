@@ -141,7 +141,7 @@ func TestGeocoderFallsBackAndCachesHitsAndMisses(t *testing.T) {
 		"Necedah, United States": {Lat: 44.02, Lon: -90.07},
 		"Spain":                  {Lat: 40.0, Lon: -4.0},
 	})
-	cache := geocode.MemoryCache{}
+	cache := geocodetest.MemoryCache{}
 	g := geocode.New(newClient(srv, time.Millisecond), cache)
 	ctx := context.Background()
 
@@ -194,7 +194,7 @@ func TestGeocoderFallsBackAndCachesHitsAndMisses(t *testing.T) {
 func TestGeocoderDoesNotCacheErrors(t *testing.T) {
 	srv := geocodetest.New(t, nil)
 	srv.FailWith = 500
-	cache := geocode.MemoryCache{}
+	cache := geocodetest.MemoryCache{}
 	g := geocode.New(newClient(srv, time.Millisecond), cache)
 	if _, err := g.Geocode(context.Background(), geocode.Location{Place: "A", Country: "France"}); err == nil {
 		t.Fatal("want error")

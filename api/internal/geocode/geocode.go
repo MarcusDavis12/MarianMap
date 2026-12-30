@@ -214,18 +214,3 @@ func (c DBCache) Put(ctx context.Context, query string, entry CacheEntry) error 
 	}
 	return c.Queries.PutGeocodeCache(ctx, params)
 }
-
-// MemoryCache is an in-process Cache, for dry runs and tests.
-type MemoryCache map[string]CacheEntry
-
-// Get implements Cache.
-func (m MemoryCache) Get(_ context.Context, query string) (CacheEntry, bool, error) {
-	e, ok := m[query]
-	return e, ok, nil
-}
-
-// Put implements Cache.
-func (m MemoryCache) Put(_ context.Context, query string, entry CacheEntry) error {
-	m[query] = entry
-	return nil
-}

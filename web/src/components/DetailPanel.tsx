@@ -3,8 +3,9 @@ import { ApiError } from '../api/client'
 import { useApparition } from '../api/queries'
 import { STATUS_META } from '../api/status'
 import type { ApparitionDetail } from '../api/types'
-import { formatLocation, formatYears } from '../format'
 import { EMPTY_FILTERS } from '../filters/filters'
+import { formatLocation, formatYears } from '../format'
+import { useEscapeKey } from '../hooks/useEscapeKey'
 import { buildSearch } from '../url/urlState'
 import { CopyLinkButton } from './CopyLinkButton'
 import './DetailPanel.css'
@@ -19,13 +20,7 @@ export function DetailPanel({ slug, onClose }: DetailPanelProps) {
   const headingId = useId()
   const { data, error, isPending, refetch } = useApparition(slug)
 
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  useEscapeKey(onClose)
 
   return (
     <aside className="detail-panel" aria-labelledby={headingId}>
@@ -63,7 +58,7 @@ interface ApparitionDetailsProps {
   headingId: string
 }
 
-export function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
+function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus into the drawer when a new site opens, so keyboard and screen
