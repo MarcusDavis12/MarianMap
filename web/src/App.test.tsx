@@ -13,11 +13,16 @@ vi.mock('./components/MapView', () => ({
   MapView: ({
     data,
     onSelect,
+    onSelectGroup,
   }: {
     data?: ApparitionCollection
     onSelect: (slug: string) => void
+    onSelectGroup: (slugs: string[]) => void
   }) => (
     <div data-testid="map">
+      <button type="button" onClick={() => onSelectGroup(['lourdes-1858', 'laus-1664'])}>
+        Map cluster
+      </button>
       {data?.features.map((f) => (
         <button key={f.id} type="button" onClick={() => onSelect(f.properties.slug)}>
           Map point {f.properties.title}
@@ -44,6 +49,24 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Close details' }))
     expect(screen.queryByRole('heading', { name: 'Our Lady of Knock' })).not.toBeInTheDocument()
+  })
+
+  it('lists the sites of a shared spot and returns to the list after one is closed', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<App />)
+    await screen.findByRole('button', { name: 'Map point Our Lady of Knock' })
+
+    await user.click(screen.getByRole('button', { name: 'Map cluster' }))
+    const heading = screen.getByRole('heading', { name: '2 sites at this spot' })
+    expect(heading).toHaveFocus()
+    const picker = heading.closest('aside')!
+    await user.click(within(picker).getByRole('button', { name: /Our Lady of Laus/ }))
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Laus' })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Close details' }))
+    expect(screen.getByRole('heading', { name: '2 sites at this spot' })).toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('heading', { name: '2 sites at this spot' })).not.toBeInTheDocument()
   })
 
   it('debounces search before querying the API', async () => {

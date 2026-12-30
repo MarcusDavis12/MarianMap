@@ -25,6 +25,10 @@ export function MapLegend() {
             {STATUS_META[status].label}
           </li>
         ))}
+        <li>
+          <span className="swatch map-legend__approximate" aria-hidden="true" />
+          Faded: approximate location
+        </li>
       </ul>
     </details>
   )
