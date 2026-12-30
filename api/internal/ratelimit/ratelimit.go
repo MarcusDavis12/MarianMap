@@ -18,14 +18,20 @@ type Limiter struct {
 	mu   sync.Mutex
 	next time.Time // earliest time the next caller may proceed
 
-	// now and sleep are replaceable in tests.
+	// now and sleep are replaceable in tests; see NewWithClock.
 	now   func() time.Time
 	sleep func(context.Context, time.Duration) error
 }
 
 // New returns a Limiter that allows one request per interval.
 func New(interval time.Duration) *Limiter {
-	return &Limiter{interval: interval, now: time.Now, sleep: sleepCtx}
+	return NewWithClock(interval, time.Now, sleepCtx)
+}
+
+// NewWithClock is New with the clock and sleep function supplied by the
+// caller, so tests can check spacing without real time passing.
+func NewWithClock(interval time.Duration, now func() time.Time, sleep func(context.Context, time.Duration) error) *Limiter {
+	return &Limiter{interval: interval, now: now, sleep: sleep}
 }
 
 // Interval reports the minimum spacing between requests.
