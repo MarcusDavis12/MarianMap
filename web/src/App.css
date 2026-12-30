@@ -61,9 +61,17 @@
   background: var(--surface);
 }
 
-.map-area {
+.map-column {
   grid-area: map;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.map-area {
   position: relative;
+  flex: 1;
   min-height: 0;
 }
 

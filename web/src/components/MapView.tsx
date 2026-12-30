@@ -77,12 +77,18 @@ export function MapView({ data = EMPTY_COLLECTION, selectedSlug, onSelect, onSel
     [data, selectedSlug],
   )
 
+  const focusedSlug = useRef<string | null>(null)
+
   // When the selected site is off screen or would sit under the details panel,
-  // move it into the part of the map that stays visible.
+  // move it into the part of the map that stays visible. Once per selection:
+  // later data changes (timeline playback) must not pull the map back.
   useEffect(() => {
+    if (focusedSlug.current === selectedSlug) return
+    if (selectedSlug === null) focusedSlug.current = null
     const map = mapRef.current
     const feature = data.features.find((f) => f.properties.slug === selectedSlug)
     if (!map || !feature) return
+    focusedSlug.current = selectedSlug
 
     const [longitude, latitude] = feature.geometry.coordinates
     const { clientWidth: width, clientHeight: height } = map.getContainer()

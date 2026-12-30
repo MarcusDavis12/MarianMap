@@ -1,0 +1,168 @@
+.timeline {
+  --thumb: 1.1rem;
+  display: grid;
+  grid-template-columns: auto 6.5rem 1fr;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem 1.5rem 0.4rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.timeline__play {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  cursor: pointer;
+}
+
+.timeline__play:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.timeline__play svg {
+  width: 1.25rem;
+  fill: currentColor;
+}
+
+.timeline__range {
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.1;
+}
+
+.timeline__plot {
+  position: relative;
+  height: 5rem;
+}
+
+.timeline__bars {
+  position: absolute;
+  inset: 0 0 2rem;
+  display: flex;
+  align-items: flex-end;
+}
+
+.timeline__bars span {
+  flex: 1;
+  margin: 0 1px;
+  border-radius: 1px 1px 0 0;
+  background: var(--border);
+}
+
+.timeline__bars--chosen span {
+  background: var(--accent);
+}
+
+.timeline__track {
+  position: absolute;
+  right: 0;
+  bottom: 1.6rem;
+  left: 0;
+  height: 0.25rem;
+  background: var(--border);
+}
+
+.timeline__track span {
+  position: absolute;
+  inset-block: 0;
+  background: var(--accent);
+}
+
+/* Two overlaid range inputs: only their thumbs take the pointer. They reach
+   half a thumb past the plot so a thumb's centre lines up with its year. */
+.timeline__plot input {
+  position: absolute;
+  bottom: calc(1.725rem - var(--thumb) / 2);
+  left: calc(var(--thumb) / -2);
+  width: calc(100% + var(--thumb));
+  height: var(--thumb);
+  margin: 0;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+
+.timeline__plot input:focus-visible {
+  outline: none;
+}
+
+.timeline__plot input::-webkit-slider-runnable-track {
+  height: var(--thumb);
+  background: none;
+}
+
+.timeline__plot input::-moz-range-track {
+  background: none;
+}
+
+.timeline__plot input::-webkit-slider-thumb {
+  width: var(--thumb);
+  height: var(--thumb);
+  appearance: none;
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.timeline__plot input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: ew-resize;
+  pointer-events: auto;
+}
+
+.timeline__plot input:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.timeline__plot input:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.timeline__ticks span {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+@media (max-width: 48rem) {
+  .timeline {
+    --thumb: 1.5rem;
+    grid-template-columns: auto 1fr;
+    gap: 0.4rem 0.75rem;
+    padding: 0.5rem 1.25rem 0.5rem 0.75rem;
+  }
+
+  .timeline__plot {
+    grid-column: 1 / -1;
+    height: 4.5rem;
+    margin-left: 0.5rem;
+  }
+
+  .timeline__ticks span[data-minor="true"] {
+    display: none;
+  }
+}

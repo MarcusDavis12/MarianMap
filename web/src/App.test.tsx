@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from './App'
@@ -88,6 +88,17 @@ describe('App', () => {
     expect(
       screen.queryByRole('button', { name: 'Map point Our Lady of Lourdes' }),
     ).not.toBeInTheDocument()
+  })
+
+  it('filters by year in the browser, without another request', async () => {
+    const client = spyClient()
+    renderWithProviders(<App />, client)
+    await screen.findByRole('region', { name: '9 sites' })
+
+    // Kibeho began in 1981 but lasted until 1989, so it overlaps the range.
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'From' }), { target: { value: '1985' } })
+    expect(await screen.findByRole('region', { name: '1 site' })).toHaveTextContent('Kibeho')
+    expect(client.getApparitions).toHaveBeenCalledTimes(1)
   })
 
   it('opens a site from the results list', async () => {

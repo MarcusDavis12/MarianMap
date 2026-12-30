@@ -9,14 +9,22 @@ import { MapStatus } from './components/MapStatus'
 import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
 import { SitePicker } from './components/SitePicker'
-import { EMPTY_FILTERS, toApparitionQuery, type Filters } from './filters/filters'
+import { Timeline } from './components/Timeline'
+import {
+  EMPTY_FILTERS,
+  isWithinYears,
+  isYearRangeInverted,
+  toApparitionQuery,
+  type Filters,
+} from './filters/filters'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
-import type { ApparitionFeature } from './api/types'
+import type { ApparitionCollection, ApparitionFeature } from './api/types'
+import type { YearRange } from './timeline/usePlayback'
 import './App.css'
 
 const NO_FEATURES: ApparitionFeature[] = []
 
-/** How long filter edits (typing a search or a year) settle before refetching. */
+/** How long filter edits (typing a search or a year) settle before they apply. */
 const FILTER_DEBOUNCE_MS = 300
 
 function App() {
@@ -26,18 +34,46 @@ function App() {
   const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
-  const debouncedFilters = useDebouncedValue(filters, FILTER_DEBOUNCE_MS)
-  const query = useMemo(() => toApparitionQuery(debouncedFilters), [debouncedFilters])
+  // Typed years wait for the rest of the number; the timeline applies at once.
+  const [yearsFromTimeline, setYearsFromTimeline] = useState(false)
+
+  const { from, to, countries, statuses, q } = filters
+  const query = useDebouncedValue(
+    useMemo(() => toApparitionQuery({ countries, statuses, q }), [countries, statuses, q]),
+    FILTER_DEBOUNCE_MS,
+  )
+  const typedYears = useMemo(() => ({ from, to }), [from, to])
+  const settledYears = useDebouncedValue(typedYears, FILTER_DEBOUNCE_MS)
+  const years = yearsFromTimeline ? typedYears : settledYears
 
   const apparitions = useApparitions(query)
   const filterOptions = useFilterOptions()
 
-  const features = apparitions.data?.features ?? NO_FEATURES
+  // Sites of every year feed the timeline; the map and list get the chosen ones.
+  const allFeatures = apparitions.data?.features ?? NO_FEATURES
+  const shown = useMemo<ApparitionCollection>(
+    () => ({
+      type: 'FeatureCollection',
+      features: isYearRangeInverted(years)
+        ? NO_FEATURES
+        : allFeatures.filter((f) => isWithinYears(f.properties, years)),
+    }),
+    [allFeatures, years],
+  )
+  const features = shown.features
   const group = useMemo(
     () => features.filter((f) => groupSlugs.includes(f.properties.slug)),
     [features, groupSlugs],
   )
 
+  const changeFilters = useCallback((next: Filters) => {
+    setYearsFromTimeline(false)
+    setFilters(next)
+  }, [])
+  const changeYears = useCallback((range: YearRange) => {
+    setYearsFromTimeline(true)
+    setFilters((current) => ({ ...current, ...range }))
+  }, [])
   const closeGroup = useCallback(() => setGroupSlugs([]), [])
   const selectFromMap = useCallback((slug: string) => {
     setGroupSlugs([])
@@ -79,7 +115,7 @@ function App() {
       >
         <FilterPanel
           filters={filters}
-          onChange={setFilters}
+          onChange={changeFilters}
           options={filterOptions.data}
           optionsError={filterOptions.isError}
         />
@@ -91,29 +127,37 @@ function App() {
         <Credits />
       </aside>
 
-      <main className="map-area">
-        <MapView
-          data={apparitions.data}
-          selectedSlug={selectedSlug}
-          onSelect={selectFromMap}
-          onSelectGroup={openGroup}
+      <main className="map-column">
+        <div className="map-area">
+          <MapView
+            data={shown}
+            selectedSlug={selectedSlug}
+            onSelect={selectFromMap}
+            onSelectGroup={openGroup}
+          />
+          <MapLegend always={filterOptions.isError} />
+          <MapStatus
+            isPending={apparitions.isPending}
+            isFetching={apparitions.isFetching}
+            error={apparitions.error}
+            resultCount={apparitions.data && features.length}
+            apiUrl={API_URL}
+            onRetry={() => void apparitions.refetch()}
+          />
+          {selectedSlug ? (
+            <DetailPanel slug={selectedSlug} onClose={closeDetails} />
+          ) : (
+            group.length > 0 && (
+              <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />
+            )
+          )}
+        </div>
+        <Timeline
+          features={allFeatures}
+          lastYear={filterOptions.data?.yearRange?.max}
+          range={typedYears}
+          onChange={changeYears}
         />
-        <MapLegend always={filterOptions.isError} />
-        <MapStatus
-          isPending={apparitions.isPending}
-          isFetching={apparitions.isFetching}
-          error={apparitions.error}
-          resultCount={apparitions.data?.features.length}
-          apiUrl={API_URL}
-          onRetry={() => void apparitions.refetch()}
-        />
-        {selectedSlug ? (
-          <DetailPanel slug={selectedSlug} onClose={closeDetails} />
-        ) : (
-          group.length > 0 && (
-            <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />
-          )
-        )}
       </main>
     </div>
   )

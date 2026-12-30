@@ -1,4 +1,4 @@
-import type { ApparitionQuery, ApprovalStatus } from '../api/types'
+import type { ApparitionProperties, ApparitionQuery, ApprovalStatus } from '../api/types'
 
 /**
  * Everything the user can filter by. Kept as plain, serialisable data so it
@@ -22,14 +22,27 @@ export const EMPTY_FILTERS: Filters = {
   q: '',
 }
 
-export function toApparitionQuery(filters: Filters): ApparitionQuery {
+/**
+ * The query for everything but the years. Those are applied in the browser
+ * (see `isWithinYears`), so the timeline can move without a request per step
+ * and can show how many sites lie outside the chosen range.
+ */
+export function toApparitionQuery(
+  filters: Pick<Filters, 'countries' | 'statuses' | 'q'>,
+): ApparitionQuery {
   return {
-    from: filters.from,
-    to: filters.to,
     country: filters.countries,
     status: filters.statuses,
     q: filters.q,
   }
+}
+
+/** Same rule as the API's `from`/`to`: the site's own years overlap the range. */
+export function isWithinYears(
+  { startYear, endYear }: Pick<ApparitionProperties, 'startYear' | 'endYear'>,
+  { from, to }: Pick<Filters, 'from' | 'to'>,
+): boolean {
+  return (from === null || (endYear ?? startYear) >= from) && (to === null || startYear <= to)
 }
 
 export function hasActiveFilters(filters: Filters): boolean {
@@ -42,7 +55,7 @@ export function hasActiveFilters(filters: Filters): boolean {
   )
 }
 
-export function isYearRangeInverted({ from, to }: Filters): boolean {
+export function isYearRangeInverted({ from, to }: Pick<Filters, 'from' | 'to'>): boolean {
   return from !== null && to !== null && from > to
 }
 
