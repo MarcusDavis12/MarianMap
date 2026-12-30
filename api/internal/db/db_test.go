@@ -306,7 +306,7 @@ func TestListApparitionsFilters(t *testing.T) {
 		{
 			name:   "statuses",
 			params: db.ListApparitionsParams{Statuses: []string{"coptic", "negative"}},
-			want:   []string{"necedah-1949", "zeitoun-1968"},
+			want:   []string{"necedah-1949", "zeitun-1968"},
 		},
 		{
 			name:   "q matches place case-insensitively",
@@ -321,7 +321,7 @@ func TestListApparitionsFilters(t *testing.T) {
 		{
 			name:   "q matches region and country",
 			params: db.ListApparitionsParams{Q: ptr("wisconsin")},
-			want:   []string{"champion-1859", "necedah-1949"},
+			want:   []string{"robinsonville-1859", "necedah-1949"},
 		},
 		{
 			name:   "q treats LIKE wildcards literally",
