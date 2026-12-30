@@ -5,9 +5,11 @@
 
 An interactive world map of Marian apparition sites. Pan and zoom across nearly two thousand years of reported apparitions of the Virgin Mary, filter them by era, country and Church approval status, and open any site to see its details and source.
 
+**Live demo:** [marianmap.com](https://marianmap.com)
+
 **Status:** v1.0.0 release.
 
-![MarianMap showing clustered apparition sites on a world map, with filters on the left and a timeline below](docs/images/map.png)
+[![MarianMap showing clustered apparition sites on a world map, with filters on the left and a timeline below](docs/images/map.png)](https://marianmap.com)
 
 ## Features
 
@@ -49,7 +51,7 @@ The dataset is built offline by the ingestion CLI. The live app reads only its o
 
 ## Getting started
 
-To look around without a backend, skip to [demo mode](#demo-mode).
+To run the web app without a backend, skip to [demo mode](#demo-mode).
 
 ### Prerequisites
 
