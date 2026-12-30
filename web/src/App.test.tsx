@@ -94,9 +94,7 @@ describe('App', () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
 
-    const summary = await screen.findByText(/9 sites match/)
-    await user.click(summary)
-    const list = summary.closest('details')!
+    const list = await screen.findByRole('region', { name: '9 sites' })
     await user.click(within(list).getByRole('button', { name: /Our Lady of Akita/ }))
 
     expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toBeInTheDocument()

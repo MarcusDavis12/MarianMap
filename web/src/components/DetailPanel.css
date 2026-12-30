@@ -41,8 +41,9 @@
 
 .detail-panel__body h2 {
   margin: 0 2rem 1rem 0;
-  font-size: 1.35rem;
-  line-height: 1.25;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 .detail-panel__body h2:focus {

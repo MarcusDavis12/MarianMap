@@ -83,3 +83,69 @@
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.filter-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.filter-panel__key {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* Lines the swatch up with those of the statuses above. */
+  padding: 0.15rem 0 0 1.72rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.filter-panel__countries {
+  padding: 0.6rem 0;
+  border-block: 1px solid var(--border);
+}
+
+.filter-panel__countries summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.filter-panel__countries summary::-webkit-details-marker {
+  display: none;
+}
+
+.filter-panel__countries summary::after {
+  content: "";
+  flex: none;
+  align-self: center;
+  width: 0.45rem;
+  height: 0.45rem;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.filter-panel__countries[open] summary::after {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+.filter-panel__summary-title {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+.filter-panel__summary-value {
+  flex: 1;
+  overflow: hidden;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-panel__countries input[type="search"] {
+  margin: 0.6rem 0 0.4rem;
+}
