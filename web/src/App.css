@@ -78,7 +78,10 @@
   color: #fff;
 }
 
+/* Positioned so the hidden labels inside scroll with it; otherwise they
+   stretch the whole page. */
 .sidebar {
+  position: relative;
   grid-area: sidebar;
   display: flex;
   flex-direction: column;

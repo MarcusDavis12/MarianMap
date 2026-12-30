@@ -182,3 +182,8 @@ input[aria-invalid="true"] {
   opacity: 0.6;
   cursor: default;
 }
+
+/* The app fills the window and its panels scroll, so the page must not bounce. */
+html {
+  overscroll-behavior-y: none;
+}
