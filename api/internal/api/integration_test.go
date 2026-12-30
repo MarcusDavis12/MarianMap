@@ -181,7 +181,7 @@ func TestIntegrationListApparitions(t *testing.T) {
 			[]string{"knock-1879", "beauraing-1932", "banneux-1933"}},
 		{"status", "status=negative", []string{"necedah-1949"}},
 		{"several statuses", "status=coptic&status=no_decision",
-			[]string{"zeitoun-1968", "medjugorje-1981"}},
+			[]string{"zeitun-1968", "medjugorje-1981"}},
 		{"year overlap catches multi-year sites", "from=1700&to=1720", []string{"laus-1664"}},
 		{"from only", "from=1981", []string{"akita-1973", "kibeho-1981", "medjugorje-1981"}},
 		{"to only", "to=1100", []string{"zaragoza-40", "walsingham-1061"}},
