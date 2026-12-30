@@ -3,9 +3,8 @@
 // columns using the aliases in mapping.go, and normalizes dates, approval
 // statuses, countries, visionaries and slugs.
 //
-// The parsers were built against synthetic fixtures in testdata/, because the
-// project does not contact the source site while developing. Validate them
-// against real cached pages before trusting a full load (see mapping.go).
+// The layouts were checked against the real pages cached on 2026-12-30. The
+// HTML in testdata/ is synthetic: no source text is kept in the repository.
 package scrape
 
 import (
@@ -16,6 +15,7 @@ import (
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
+	"golang.org/x/net/html/charset"
 )
 
 // maxHeaderLen is the longest text a header cell may have. Longer cells are
@@ -32,6 +32,7 @@ type Row struct {
 	Line      int // 1-based index of the row within its table
 	Cells     map[Field]string
 	DetailURL string // absolute link to the apparition's own page, if any
+	Card      bool   // read from a single-apparition table on an approval list
 }
 
 // Where describes the row's position for log messages.
@@ -53,7 +54,12 @@ type Page struct {
 // unrelated tables are ignored. It returns an error only when the HTML cannot
 // be read; a page with no recognisable table yields no rows and a warning.
 func ParseList(r io.Reader, pageURL string) (Page, error) {
-	doc, err := goquery.NewDocumentFromReader(r)
+	// The site declares ISO-8859-1; convert, or accented names are garbled.
+	utf8, err := charset.NewReader(r, "text/html")
+	if err != nil {
+		return Page{}, fmt.Errorf("scrape: read %s: %w", pageURL, err)
+	}
+	doc, err := goquery.NewDocumentFromReader(utf8)
 	if err != nil {
 		return Page{}, fmt.Errorf("scrape: parse %s: %w", pageURL, err)
 	}
@@ -62,6 +68,9 @@ func ParseList(r io.Reader, pageURL string) (Page, error) {
 		return Page{}, fmt.Errorf("scrape: page url %q: %w", pageURL, err)
 	}
 
+	for _, n := range doc.Nodes {
+		collapseSourceWhitespace(n)
+	}
 	// Line breaks separate names in a cell; keep them as text so that
 	// "Lucia<br>Jacinta" does not become "LuciaJacinta".
 	doc.Find("br").ReplaceWithHtml("\n")
@@ -73,12 +82,27 @@ func ParseList(r io.Reader, pageURL string) (Page, error) {
 		rows := tableRows(table)
 		header, columns := findHeader(rows)
 		if header < 0 {
-			return
+			if card, ok := parseCard(table, rows, base); ok {
+				found = true
+				card.PageURL, card.Table, card.Line = pageURL, i+1, 1
+				page.Rows = append(page.Rows, card)
+				return
+			}
+			if !isYearList(rows) {
+				return
+			}
 		}
 		found = true
 		for j, tr := range rows[header+1:] {
 			row := Row{PageURL: pageURL, Table: i + 1, Line: header + j + 2}
-			if warn, ok := row.fill(tr, columns, base); !ok {
+			var warn string
+			var ok bool
+			if header < 0 {
+				warn, ok = row.fillYearRow(tr, base)
+			} else {
+				warn, ok = row.fill(tr, columns, base)
+			}
+			if !ok {
 				if warn != "" {
 					page.Warnings = append(page.Warnings, row.Where()+": "+warn)
 				}
@@ -218,6 +242,13 @@ func (r *Row) fill(tr *goquery.Selection, columns map[Field]int, base *url.URL) 
 	if empty {
 		return "", false
 	}
+	// Some cells carry the title in front of the names.
+	if title := labelled(reTitleLabel, r.Cells[FieldVisionaries]); title != "" {
+		if r.Cells[FieldTitle] == "" {
+			r.Cells[FieldTitle] = shortTitle(title)
+		}
+		r.Cells[FieldVisionaries] = reTitleLabel.ReplaceAllString(r.Cells[FieldVisionaries], "")
+	}
 	if isAlias(FieldDate, r.Cells[FieldDate]) {
 		return "", false // a header row repeated inside the table
 	}
@@ -244,26 +275,32 @@ func detailLink(byCol map[int]*goquery.Selection, columns map[Field]int, tr *goq
 	}
 	candidates = append(candidates, tr)
 	for _, sel := range candidates {
-		var link string
-		sel.Find(DetailLinkSelector).EachWithBreak(func(_ int, a *goquery.Selection) bool {
-			href := strings.TrimSpace(a.AttrOr("href", ""))
-			ref, err := url.Parse(href)
-			if err != nil || href == "" || strings.HasPrefix(href, "#") {
-				return true
-			}
-			abs := base.ResolveReference(ref)
-			if !sameSite(abs.Host, base.Host) || (abs.Scheme != "http" && abs.Scheme != "https") {
-				return true
-			}
-			abs.Fragment = ""
-			link = abs.String()
-			return false
-		})
-		if link != "" {
+		if link := firstLink(sel, base, isUsefulLink); link != "" {
 			return link
 		}
 	}
 	return ""
+}
+
+// firstLink returns the first link in sel to a page of the same site that
+// accept allows, as an absolute URL without fragment.
+func firstLink(sel *goquery.Selection, base *url.URL, accept func(*url.URL) bool) string {
+	var link string
+	sel.Find(DetailLinkSelector).EachWithBreak(func(_ int, a *goquery.Selection) bool {
+		href := strings.Trim(a.AttrOr("href", ""), " \t\r\n\\")
+		ref, err := url.Parse(href)
+		if err != nil || href == "" || strings.HasPrefix(href, "#") {
+			return true
+		}
+		abs := base.ResolveReference(ref)
+		if !sameSite(abs.Host, base.Host) || (abs.Scheme != "http" && abs.Scheme != "https") || !accept(abs) {
+			return true
+		}
+		abs.Fragment = ""
+		link = abs.String()
+		return false
+	})
+	return link
 }
 
 // sameSite reports whether two hosts are the same, ignoring a "www." prefix.

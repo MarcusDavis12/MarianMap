@@ -16,7 +16,8 @@ type Years struct {
 }
 
 var (
-	reCentury    = regexp.MustCompile(`\b(\d{1,2})(?:st|nd|rd|th) century\b`)
+	reCentury    = regexp.MustCompile(`\b(\d{1,2})(?:st|nd|rd|th)? ?c(?:entury\b|\.)`)
+	reBareYear   = regexp.MustCompile(`^(?:c\.?|ca\.?|circa)?\s*(\d{2})\s*\??$`)
 	reDecade     = regexp.MustCompile(`\b(\d{3,4})'?s\b`)
 	reNumber     = regexp.MustCompile(`\d+`)
 	reADBefore   = regexp.MustCompile(`(?:^|[^a-z])a\.?\s?d\.?\s*$`)
@@ -42,11 +43,12 @@ var ErrNoYear = errors.New("no year found")
 //	"1945-1959", "1945–59"     -> 1945..1959
 //	"1981-present"             -> 1981..currentYear
 //	"AD 40", "40 A.D."         -> 40
-//	"17th century"             -> 1601..1700
+//	"17th century", "17 c."    -> 1601..1700
+//	"40", "ca. 48"             -> 40, 48 (only as the whole text)
 //	"1600s" / "1950s"          -> 1600..1699 / 1950..1959
 //
-// Numbers of one or two digits count as years only when marked AD or when
-// they abbreviate the end of a range ("1945-59"); otherwise they are taken
+// Otherwise numbers of one or two digits count as years only when marked AD or
+// when they abbreviate the end of a range ("1945-59"); if not, they are taken
 // to be days of the month. BC dates are rejected.
 func ParseYears(text string, currentYear int) (Years, error) {
 	t := dashReplacer.Replace(foldKey(text))
@@ -55,6 +57,11 @@ func ParseYears(text string, currentYear int) (Years, error) {
 	}
 	if reBC.MatchString(t) {
 		return Years{}, fmt.Errorf("BC dates are not supported: %q", text)
+	}
+
+	if m := reBareYear.FindStringSubmatch(t); m != nil {
+		y, _ := strconv.Atoi(m[1])
+		return Years{Start: y}, nil
 	}
 
 	var years []int

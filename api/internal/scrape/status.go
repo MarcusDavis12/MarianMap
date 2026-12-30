@@ -1,6 +1,7 @@
 package scrape
 
 import (
+	"regexp"
 	"slices"
 	"strings"
 
@@ -18,25 +19,32 @@ const (
 	StatusNoDecision      = "no_decision"
 )
 
-// statusRule maps raw status text containing any of the phrases to a status.
-type statusRule struct {
-	status  string
-	phrases []string
-}
-
 // statusRules are tried in order against the folded, lower-case status text;
-// the first rule with a matching phrase wins. The order matters: negative
-// wording ("not approved", "constat de non supernaturalitate") must be caught
-// before the generic "approved", and specific approvers (Coptic, Vatican)
-// before the bishop rule.
-var statusRules = []statusRule{
-	{StatusNoDecision, []string{"no decision", "no official decision", "undecided", "under investigation", "investigation ongoing", "pending", "unknown", "not yet"}},
-	{StatusNegative, []string{"negative", "not approved", "unapproved", "disapproved", "condemned", "rejected", "constat de non", "non constat", "not supernatural", "false"}},
-	{StatusCoptic, []string{"coptic"}},
-	{StatusFaithExpression, []string{"faith expression", "expression of faith", "expressions of faith", "prae oculis", "nihil obstat"}},
-	{StatusVatican, []string{"vatican", "holy see", "papal", "pope", "rome", "congregation for the doctrine", "dicastery"}},
-	{StatusBishop, []string{"bishop", "diocesan", "local ordinary", "archbishop", "approved", "constat de supernaturalitate", "worthy of belief"}},
-	{StatusTraditional, []string{"traditional", "tradition", "ancient", "devotion", "cult permitted", "recognized"}},
+// the first match wins. They err towards "no decision": which apparitions are
+// approved is decided by the site's own approval lists (see Normalize), so a
+// remark that merely mentions a bishop, an imprimatur or a new church must not
+// be read as approval. The order matters:
+//
+//   - Approval for faith expression comes first because it is often reported
+//     after an earlier "not established as supernatural".
+//   - Text that opens with "no decision" is settled by that opening, whatever
+//     detail follows.
+//   - Negative wording is caught before any wording of approval.
+//   - "Not established as supernatural" (non constat) leaves the question open,
+//     unlike "established as not supernatural" (constat de non), so it counts
+//     as no decision. The wording itself is kept as the note.
+var statusRules = []struct {
+	status string
+	re     *regexp.Regexp
+}{
+	{StatusFaithExpression, regexp.MustCompile(`\bfaith expression\b|\bexpressions? of faith\b|\bprae oculis\b`)},
+	{StatusNoDecision, regexp.MustCompile(`^(?:no (?:deci|official|formal|investigation)|not (?:yet )?investigated|not yet|uninvestigated|undecided|pending|unknown|under (?:investigation|review))`)},
+	{StatusNegative, regexp.MustCompile(`\bnegative\b|\bnot supernatural\b|\bconstat de non\b|\b(?:not |un|dis)approved\b|\bcondemned\b|\brejected\b|\bprohibited\b`)},
+	{StatusNoDecision, regexp.MustCompile(`\bnot established as super|\bnon constat\b|\binvestigation\b|\bunder review\b|\bcommission\b`)},
+	{StatusCoptic, regexp.MustCompile(`\bcoptic\b.*\bapproved\b|\bapproved by (?:the )?coptic\b`)},
+	{StatusVatican, regexp.MustCompile(`\bvatican approved\b|\bapproved by (?:the )?(?:vatican|holy see|pope)\b`)},
+	{StatusBishop, regexp.MustCompile(`^approved$|\bapproved by (?:the )?(?:local )?(?:arch)?bishop\b|\bestablished as supernatural\b|^approval by\b|\brecognized by the bishop\b`)},
+	{StatusTraditional, regexp.MustCompile(`^traditional`)},
 }
 
 // NormalizeStatus maps raw approval-status text from the source to one of
@@ -46,10 +54,8 @@ var statusRules = []statusRule{
 func NormalizeStatus(raw, hint string) string {
 	if key := foldKey(raw); key != "" {
 		for _, rule := range statusRules {
-			for _, p := range rule.phrases {
-				if containsWord(key, p) {
-					return rule.status
-				}
+			if rule.re.MatchString(key) {
+				return rule.status
 			}
 		}
 	}

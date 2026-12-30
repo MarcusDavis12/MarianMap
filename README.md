@@ -14,7 +14,7 @@ MarianMap was inspired by National Geographic's static map of 500 years of Maria
 
 - Every apparition in the dataset plotted on a clustered world map
 - Filters for century or year range, country, and approval status
-- A detail panel for each site: title, date, location, visionaries, approval status, summary, and a link back to the source
+- A detail panel for each site: title, date, location, visionaries, approval status, and a link back to the source
 - Search by site name or place
 
 **Stretch goals**
@@ -233,22 +233,17 @@ Useful flags (`ingest <command> -h` lists them all):
 
 **Normalization** (`api/internal/scrape`):
 
-- *Dates* → `start_year`/`end_year`: `"1858"`, `"c. 1600"`, `"May 13 - Oct 13, 1917"` (days are ignored), `"1932-33"`, `"1981-present"` (ends at the current year), `"AD 40"`, `"17th century"`, `"1950s"`. The raw text is kept as `date_text`. BC dates are rejected.
-- *Approval status* → the contract's values by keyword rules in `status.go` (negative wording is checked before "approved", Coptic and Vatican before bishop). Rows without status text take the status of the list they came from. The raw text is stored as `approval_note`.
+- *Dates* → `start_year`/`end_year`: `"1858"`, `"c. 1600"`, `"May 13 - Oct 13, 1917"` (days are ignored), `"1932-33"`, `"1981-present"` (ends at the current year), `"AD 40"`, `"17th century"`, `"1950s"`. The raw text is kept as `date_text`. BC dates are rejected. Entries without a date on a list that covers one century get that century as their range; other undated rows are skipped.
+- *Approval status* → the contract's values. The site's own approval lists decide what counts as approved. Elsewhere the status text is read by the rules in `status.go`, which err towards "no decision": mentioning a bishop or an imprimatur is not approval, and "not established as supernatural" (undecided) is kept apart from "established as not supernatural" (negative). Lists before 1900 give no status, so those entries are "no decision / unknown" unless an approval list has them. The raw text, shortened if long, is stored as `approval_note`.
 - *Countries* → current English name and ISO code from a static table in `country.go`. Historical names map to the present-day country that holds most sites (Yugoslavia → Serbia, USSR → Russia, Holland → Netherlands, Zaire → DR Congo), with per-place overrides for sites now elsewhere (Medjugorje → Bosnia and Herzegovina). England, Scotland and Wales become the United Kingdom with the nation kept as the region. Unknown names are kept without a code and reported as warnings; add them to the table.
 - *Visionaries* are split on commas, semicolons, `&`, line breaks and "and".
 - *Slugs* are `place-startyear`, ASCII-folded (`fatima-1917`), matching most seed slugs so ingest updates those rows. A few seed sites are named differently (the seed's `guadalupe-1531` would arrive as `mexico-city-1531`), so for a clean dataset load into a database that was not seeded, or delete the seed rows first. Collisions get the country code, then a counter; slugs depend only on the set of records, not the order pages are read.
-- The same apparition on several lists (same place, country and start year) is merged, keeping the most specific status (Vatican > bishop > faith expression > Coptic > traditional > negative > no decision), the apparition's own page as `source_url`, and the union of visionaries.
+- The same apparition on several lists (same place, country and start year, or the same apparition page, or the same named visionary on an approval list) is merged. Two apparitions at one place in one year on the *same* list stay separate if their visionaries differ. Merging keeps the most specific status (Vatican > bishop > faith expression > Coptic > traditional > negative > no decision), the apparition's own page as `source_url`, and the approval list's visionaries or else the union.
 - `summary` is always left empty: descriptive text is never copied from the source.
 
 **Geocoding** (`api/internal/geocode`) uses Nominatim at most once per second with a generic User-Agent and the `countrycodes` filter when the country is known. Queries fall back from `"place, region, country"` to `"place, country"` to `"country"`; the query that matched is stored in `geocode_query`, so a country-only (approximate) point is easy to find. Every lookup, including misses, is cached in `geocode_cache`, so reruns send no repeated requests. A reload keeps a stored location while its `geocode_query` still matches the record, and always keeps coordinates whose `geocode_query` is NULL (set by hand or by the seed).
 
-> **Parsers built against synthetic fixtures.** The source site was never contacted while the ingest code was written. The parsers and the page list were developed against hand-written HTML in `api/internal/scrape/testdata/` that imitates what Miracle Hunter's list pages are expected to look like, so they **must be checked against real cached pages** before a full load is trusted. After your first `ingest fetch`:
->
-> 1. Check the fetch log for 404s and correct the paths in `scrape.Sources` (`api/internal/scrape/sources.go`) to match the links on the site's Marian apparitions index.
-> 2. Open a few pages in `data/raw/` and compare their table headers with `ColumnAliases` in `api/internal/scrape/mapping.go`, the single place that maps header text to fields. Add missing wordings there.
-> 3. Run `go run ./cmd/ingest load -dry-run > /tmp/apparitions.json` and read the warnings on stderr: "no apparition table found" means the headers were not recognised; many "missing date" or "no country" rows mean a column was not mapped. Spot-check the JSON (titles, years, countries, statuses).
-> 4. Consider copying a trimmed real page into `testdata/` and adding a parser test for it.
+**Page layouts.** The parsers were checked against the real pages on 2026-12-30, when the 16 list pages gave about 1,540 apparitions. The site uses three layouts: a table with a header row (1900 to the present), tables without one (each period before 1900), and a small table per apparition (the approval lists). Cached pages stay in the gitignored `data/raw/`; the HTML in `testdata/` and the tests is invented, so no source text is kept in the repository. If the site changes, run `go run ./cmd/ingest load -dry-run > /tmp/apparitions.json` and read the warnings on stderr; column headings are mapped in `mapping.go`, the other layouts in `layouts.go`, and the page list is in `sources.go`.
 
 ## Testing
 
@@ -265,7 +260,7 @@ The web tests cover the API client (query-string building, error handling), the 
 
 ## Data source and attribution
 
-All apparition data comes from [The Miracle Hunter](https://miraclehunter.com/marian_apparitions/index.html) (MiracleHunter.com), which maintains lists of reported Marian apparitions and their Church approval status. MiracleHunter.com content is copyrighted by its owner. MarianMap stores and displays factual information (titles, dates, places, visionaries, approval status) with a link back to the original page for every site, and is used with credit to The Miracle Hunter. Summaries shown in the app are written for this project unless permission to reuse the original text has been granted.
+All apparition data comes from [The Miracle Hunter](https://miraclehunter.com/marian_apparitions/index.html) (MiracleHunter.com), which maintains lists of reported Marian apparitions and their Church approval status. MiracleHunter.com content is copyrighted by its owner. MarianMap stores and displays factual information (titles, dates, places, visionaries, approval status) with a link back to the original page for every site, and is used with credit to The Miracle Hunter. It does not copy or show the descriptions on the source pages.
 
 Map data © OpenStreetMap contributors. Geocoding by Nominatim.
 

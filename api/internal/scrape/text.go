@@ -13,6 +13,7 @@ import (
 // non-breaking spaces, tabs and newlines from the HTML source) to a single
 // space.
 func CleanText(s string) string {
+	s = strings.ReplaceAll(s, "\u00ad", "") // soft hyphens
 	return strings.Join(strings.FieldsFunc(s, isSpace), " ")
 }
 
