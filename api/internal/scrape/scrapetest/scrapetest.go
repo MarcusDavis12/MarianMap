@@ -14,16 +14,16 @@ import (
 )
 
 // fixtures pairs each fixture file with the source it stands in for. The
-// order mirrors scrape.Sources: category lists first, then century lists.
+// order mirrors scrape.Sources: category lists first, then year lists.
 var fixtures = []struct {
 	file   string
 	source scrape.Source
 }{
-	{"vatican.html", scrape.Source{Name: "vatican", Path: "/marian_apparitions/approved_apparitions/index.html", StatusHint: scrape.StatusVatican}},
+	{"vatican.html", scrape.Source{Name: "vatican", Path: "/marian_apparitions/approved_apparitions/vatican.html", StatusHint: scrape.StatusVatican}},
 	{"bishop.html", scrape.Source{Name: "bishop", Path: "/marian_apparitions/approved_apparitions/bishop.html", StatusHint: scrape.StatusBishop}},
 	{"coptic.html", scrape.Source{Name: "coptic", Path: "/marian_apparitions/approved_apparitions/coptic.html", StatusHint: scrape.StatusCoptic}},
 	{"traditional.html", scrape.Source{Name: "traditional", Path: "/marian_apparitions/approved_apparitions/traditional.html", StatusHint: scrape.StatusTraditional}},
-	{"20th_century.html", scrape.Source{Name: "20th-century", Path: "/marian_apparitions/apparitions_by_century/20th_century.html"}},
+	{"20th_century.html", scrape.Source{Name: "1900-present", Path: "/marian_apparitions/unapproved_apparitions/index.html"}},
 }
 
 // Dir returns the absolute path of the fixture directory.

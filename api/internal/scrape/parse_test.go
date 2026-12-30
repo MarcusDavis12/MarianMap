@@ -28,7 +28,7 @@ func parseFixture(t *testing.T, name, pagePath string) scrape.Page {
 }
 
 func TestParseListFindsDataTableInsideLayoutTable(t *testing.T) {
-	page := parseFixture(t, "vatican.html", "/marian_apparitions/approved_apparitions/index.html")
+	page := parseFixture(t, "vatican.html", "/marian_apparitions/approved_apparitions/vatican.html")
 
 	var titles []string
 	for _, r := range page.Rows {
@@ -102,7 +102,7 @@ func TestParseListIgnoresTablesWithoutHeaders(t *testing.T) {
 }
 
 func TestParseListSkipsRepeatedHeadersAndEmptyRows(t *testing.T) {
-	page := parseFixture(t, "20th_century.html", "/marian_apparitions/apparitions_by_century/20th_century.html")
+	page := parseFixture(t, "20th_century.html", "/marian_apparitions/unapproved_apparitions/index.html")
 	if len(page.Rows) != 8 {
 		t.Fatalf("rows = %d, want 8", len(page.Rows))
 	}
@@ -189,8 +189,8 @@ func TestParseCache(t *testing.T) {
 	}{
 		{"fatima-1917", func(a scrape.Apparition) bool {
 			return a.ApprovalStatus == scrape.StatusVatican && a.Title == "Our Lady of Fátima" &&
-				len(a.Visionaries) == 3 && slices.Equal(a.Lists, []string{"vatican", "20th-century"})
-		}, "merged from vatican and century lists, vatican wins"},
+				len(a.Visionaries) == 3 && slices.Equal(a.Lists, []string{"vatican", "1900-present"})
+		}, "merged from vatican and year lists, vatican wins"},
 		{"lourdes-1858", func(a scrape.Apparition) bool {
 			return a.Place == "Lourdes" && a.Region == "Hautes-Pyrénées" && a.CountryCode == "FR" &&
 				a.EndYear == nil && a.ApprovalNote == "" &&
