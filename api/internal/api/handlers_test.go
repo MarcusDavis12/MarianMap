@@ -166,7 +166,7 @@ func TestListApparitions(t *testing.T) {
 	store := &fakeStore{list: []db.ListApparitionsRow{{
 		Slug: "lourdes-1858", Title: "Our Lady of Lourdes", StartYear: 1858,
 		Place: "Lourdes", Country: "France", CountryCode: ptr("FR"),
-		ApprovalStatus: "vatican", Lon: -0.0458, Lat: 43.0947,
+		ApprovalStatus: "vatican", Lon: -0.0458, Lat: 43.0947, Approximate: true,
 	}}}
 	rec := get(t, newTestRouter(store), "/api/apparitions?country=fr&status=vatican&q=+lourdes+")
 
@@ -185,7 +185,8 @@ func TestListApparitions(t *testing.T) {
 	    "properties": {
 	      "slug": "lourdes-1858", "title": "Our Lady of Lourdes",
 	      "startYear": 1858, "endYear": null, "place": "Lourdes",
-	      "country": "France", "countryCode": "FR", "approvalStatus": "vatican"
+	      "country": "France", "countryCode": "FR", "approvalStatus": "vatican",
+	      "approximate": true
 	    }
 	  }]
 	}`), &want)

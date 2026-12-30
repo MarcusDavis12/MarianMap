@@ -42,11 +42,13 @@ RETURNING id, (xmax = 0)::bool AS inserted;
 
 -- name: GetApparitionBySlug :one
 -- Returns one apparition. lon/lat (generated from location) are NULL until
--- the row is geocoded.
+-- the row is geocoded. approximate marks a point found only by region or
+-- country (the same rule as geocode.IsCoarse).
 SELECT
     id, slug, title, start_year, end_year, date_text, place, region, country,
     country_code, lon, lat, geocode_query, visionaries, approval_status,
-    approval_note, summary, source_url, created_at, updated_at
+    approval_note, summary, source_url, created_at, updated_at,
+    coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate
 FROM apparitions
 WHERE slug = sqlc.arg(slug);
 
@@ -61,7 +63,8 @@ WHERE slug = sqlc.arg(slug);
 SELECT
     slug, title, start_year, end_year, place, country, country_code, approval_status,
     lon::float8 AS lon,
-    lat::float8 AS lat
+    lat::float8 AS lat,
+    coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate
 FROM apparitions
 WHERE location IS NOT NULL
   AND (

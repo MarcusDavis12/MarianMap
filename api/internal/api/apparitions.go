@@ -37,6 +37,7 @@ type featureProperties struct {
 	Country        string  `json:"country"`
 	CountryCode    *string `json:"countryCode"`
 	ApprovalStatus string  `json:"approvalStatus"`
+	Approximate    bool    `json:"approximate"`
 }
 
 // apparitionDetail is the body of GET /api/apparitions/{slug}. Lat and Lon
@@ -53,6 +54,7 @@ type apparitionDetail struct {
 	CountryCode         *string  `json:"countryCode"`
 	Lat                 *float64 `json:"lat"`
 	Lon                 *float64 `json:"lon"`
+	Approximate         bool     `json:"approximate"`
 	Visionaries         []string `json:"visionaries"`
 	ApprovalStatus      string   `json:"approvalStatus"`
 	ApprovalStatusLabel string   `json:"approvalStatusLabel"`
@@ -102,6 +104,7 @@ func toFeature(row db.ListApparitionsRow) feature {
 			Country:        row.Country,
 			CountryCode:    row.CountryCode,
 			ApprovalStatus: row.ApprovalStatus,
+			Approximate:    row.Approximate,
 		},
 	}
 }
@@ -139,6 +142,7 @@ func toDetail(row db.GetApparitionBySlugRow) apparitionDetail {
 		CountryCode:         row.CountryCode,
 		Lat:                 row.Lat,
 		Lon:                 row.Lon,
+		Approximate:         row.Approximate,
 		Visionaries:         visionaries,
 		ApprovalStatus:      row.ApprovalStatus,
 		ApprovalStatusLabel: statusLabel(row.ApprovalStatus),

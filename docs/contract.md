@@ -31,7 +31,7 @@ Change it deliberately, and update every layer when you do.
 | `country_code`   | char(2) null                  | ISO 3166-1 alpha-2 |
 | `location`       | geography(Point,4326) null    | null until geocoded |
 | `lon` / `lat`    | double precision, generated   | `ST_X`/`ST_Y` of `location`; read-only, null until geocoded |
-| `geocode_query`  | text null                     | Nominatim query that produced `location` (a bare country name marks an approximate point); null with a location = set by hand or by the seed |
+| `geocode_query`  | text null                     | Nominatim query that produced `location` (a bare country, or "region, country", marks an approximate point); null with a location = set by hand or by the seed |
 | `visionaries`    | text[] not null default '{}'  | |
 | `approval_status`| text not null, CHECK in list  | values above |
 | `approval_note`  | text null                     | raw status text from source |
@@ -62,7 +62,7 @@ Query params (all optional, combinable):
 
 Validation: a malformed value gets `400`. `bbox` needs four numbers with longitudes in [-180, 180], latitudes in [-90, 90] and min ≤ max (boxes crossing the antimeridian are not supported). `from`/`to` are whole years in [1, 9999] with `from` ≤ `to`. `country` is a two-letter code, case-insensitive. `status` must be one of the values above. `q` is trimmed and at most 100 characters; a blank `q` is ignored. Single-valued parameters (`bbox`, `from`, `to`, `q`) may appear once. Unknown parameters are ignored.
 
-Only rows with a non-null `location` are returned, ordered by `startYear` then `title`. `features` is always an array (`[]` when nothing matches). Response: a GeoJSON FeatureCollection.
+Only rows with a non-null `location` are returned, ordered by `startYear` then `title`. `features` is always an array (`[]` when nothing matches). `approximate` is true when only the region or country could be geocoded, so the point does not mark the actual place. Response: a GeoJSON FeatureCollection.
 
 ```json
 {
@@ -80,7 +80,8 @@ Only rows with a non-null `location` are returned, ordered by `startYear` then `
         "place": "Lourdes",
         "country": "France",
         "countryCode": "FR",
-        "approvalStatus": "vatican"
+        "approvalStatus": "vatican",
+        "approximate": false
       }
     }
   ]
@@ -104,6 +105,7 @@ Only rows with a non-null `location` are returned, ordered by `startYear` then `
   "countryCode": "FR",
   "lat": 43.0947,
   "lon": -0.0458,
+  "approximate": false,
   "visionaries": ["Bernadette Soubirous"],
   "approvalStatus": "vatican",
   "approvalStatusLabel": "Vatican approved",

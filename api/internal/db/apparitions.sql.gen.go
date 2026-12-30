@@ -26,7 +26,8 @@ const getApparitionBySlug = `-- name: GetApparitionBySlug :one
 SELECT
     id, slug, title, start_year, end_year, date_text, place, region, country,
     country_code, lon, lat, geocode_query, visionaries, approval_status,
-    approval_note, summary, source_url, created_at, updated_at
+    approval_note, summary, source_url, created_at, updated_at,
+    coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate
 FROM apparitions
 WHERE slug = $1
 `
@@ -52,10 +53,12 @@ type GetApparitionBySlugRow struct {
 	SourceUrl      string
 	CreatedAt      pgtype.Timestamptz
 	UpdatedAt      pgtype.Timestamptz
+	Approximate    bool
 }
 
 // Returns one apparition. lon/lat (generated from location) are NULL until
-// the row is geocoded.
+// the row is geocoded. approximate marks a point found only by region or
+// country (the same rule as geocode.IsCoarse).
 func (q *Queries) GetApparitionBySlug(ctx context.Context, slug string) (GetApparitionBySlugRow, error) {
 	row := q.db.QueryRow(ctx, getApparitionBySlug, slug)
 	var i GetApparitionBySlugRow
@@ -80,6 +83,7 @@ func (q *Queries) GetApparitionBySlug(ctx context.Context, slug string) (GetAppa
 		&i.SourceUrl,
 		&i.CreatedAt,
 		&i.UpdatedAt,
+		&i.Approximate,
 	)
 	return i, err
 }
@@ -88,7 +92,8 @@ const listApparitions = `-- name: ListApparitions :many
 SELECT
     slug, title, start_year, end_year, place, country, country_code, approval_status,
     lon::float8 AS lon,
-    lat::float8 AS lat
+    lat::float8 AS lat,
+    coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate
 FROM apparitions
 WHERE location IS NOT NULL
   AND (
@@ -132,6 +137,7 @@ type ListApparitionsRow struct {
 	ApprovalStatus string
 	Lon            float64
 	Lat            float64
+	Approximate    bool
 }
 
 // Returns the geocoded apparitions matching every filter that is set. Each
@@ -172,6 +178,7 @@ func (q *Queries) ListApparitions(ctx context.Context, arg ListApparitionsParams
 			&i.ApprovalStatus,
 			&i.Lon,
 			&i.Lat,
+			&i.Approximate,
 		); err != nil {
 			return nil, err
 		}
