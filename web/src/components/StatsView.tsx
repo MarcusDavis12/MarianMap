@@ -1,5 +1,4 @@
 import { useId, useMemo, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { STATUS_META } from '../api/status'
 import type { ApparitionFeature } from '../api/types'
 import { axisTicks, computeStats, formatShare, type CenturyCount } from '../stats/stats'
 import './StatsView.css'
@@ -64,16 +63,7 @@ export function StatsView({ features }: StatsViewProps) {
                 rows={statuses.map(({ status, label, count }) => ({
                   key: status,
                   count,
-                  name: (
-                    <>
-                      <span
-                        className="swatch"
-                        style={{ backgroundColor: STATUS_META[status].color }}
-                        aria-hidden="true"
-                      />
-                      {label}
-                    </>
-                  ),
+                  name: label,
                 }))}
               />
               <BarTable
@@ -199,7 +189,7 @@ function CenturyChart({ centuries, busiest, total }: CenturyChartProps) {
 interface BarTableProps {
   title: string
   nameHeading: string
-  rows: { key: string; name: ReactNode; count: number }[]
+  rows: { key: string; name: string; count: number }[]
   total: number
   children?: ReactNode
 }
