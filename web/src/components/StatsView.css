@@ -190,9 +190,7 @@
 }
 
 .bar-table__name {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: block;
   line-height: 1.4;
 }
 
