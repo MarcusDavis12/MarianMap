@@ -493,6 +493,15 @@ func TestFilterOptions(t *testing.T) {
 
 func TestStats(t *testing.T) {
 	ctx, q := setup(t)
+	// A site known only as "13th century" is stored as 1200-1299.
+	end := int32(1299)
+	if _, err := q.UpsertApparition(ctx, db.UpsertApparitionParams{
+		Slug: "somewhere-1200", Title: "Somewhere", StartYear: 1200, EndYear: &end,
+		Place: "Somewhere", Country: "Italy", Visionaries: []string{},
+		ApprovalStatus: "no_decision", SourceUrl: "https://example.com/",
+	}); err != nil {
+		t.Fatalf("UpsertApparition: %v", err)
+	}
 
 	total, err := q.CountApparitions(ctx)
 	if err != nil {
@@ -512,8 +521,8 @@ func TestStats(t *testing.T) {
 	if sum != total {
 		t.Errorf("century counts sum to %d, want %d", sum, total)
 	}
-	// AD 40 is the 1st century, 1531 the 16th, 1981 the 20th.
-	for century, want := range map[int32]int64{1: 1, 11: 1, 16: 1, 17: 1, 19: 7, 20: 8} {
+	// AD 40 is the 1st century, 1200 the 13th, 1531 the 16th, 1981 the 20th.
+	for century, want := range map[int32]int64{1: 1, 11: 1, 12: 0, 13: 1, 16: 1, 17: 1, 19: 7, 20: 8} {
 		if byCentury[century] != want {
 			t.Errorf("century %d count = %d, want %d", century, byCentury[century], want)
 		}

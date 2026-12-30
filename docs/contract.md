@@ -137,7 +137,7 @@ Like the map, filters count only geocoded rows. `countries` (sorted by name) and
 }
 ```
 
-`century` = `floor((start_year - 1) / 100) + 1`. Stats cover every row, geocoded or not. `byCentury` is in ascending century order and `byStatus` in the display order above; both omit zero counts.
+`century` = `floor(start_year / 100) + 1`, so the 13th century is 1200–1299, matching how the source groups its lists (a site known only by its century starts at 1200). Stats cover every row, geocoded or not. `byCentury` is in ascending century order and `byStatus` in the display order above; both omit zero counts.
 
 ### `GET /healthz`
 
