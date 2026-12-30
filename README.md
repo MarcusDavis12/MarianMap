@@ -17,10 +17,10 @@ MarianMap was inspired by National Geographic's static map of 500 years of Maria
 - A detail panel for each site: title, date, location, visionaries, approval status, and a link back to the source
 - Search by site name or place
 - A timeline of apparitions over the centuries, with a year range slider and playback
+- A statistics view of the filtered sites by century, approval status and country
 
 **Stretch goals**
 
-- A statistics view (counts by century and approval status)
 - Shareable URLs for a filtered view or a single site
 - An admin page for correcting coordinates and data by hand
 
@@ -202,6 +202,7 @@ web/src/
   components/    # MapView, FilterPanel, DetailPanel, ResultsList, MapLegend, ...
   filters/       # filter state and its mapping to API query params
   hooks/         # small shared hooks (debouncing)
+  stats/         # counts behind the statistics view
   timeline/      # the timeline's year scale and playback
 ```
 

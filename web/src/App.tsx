@@ -9,6 +9,7 @@ import { MapStatus } from './components/MapStatus'
 import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
 import { SitePicker } from './components/SitePicker'
+import { StatsView } from './components/StatsView'
 import { Timeline } from './components/Timeline'
 import {
   EMPTY_FILTERS,
@@ -33,6 +34,7 @@ function App() {
   // Sites sharing one map spot, listed until one is chosen elsewhere or closed.
   const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [view, setView] = useState<'map' | 'stats'>('map')
 
   // Typed years wait for the rest of the number; the timeline applies at once.
   const [yearsFromTimeline, setYearsFromTimeline] = useState(false)
@@ -88,6 +90,7 @@ function App() {
     setGroupSlugs([])
     setSelectedSlug(slug)
     setSidebarOpen(false)
+    setView('map')
   }, [])
 
   return (
@@ -96,6 +99,21 @@ function App() {
         <h1>MarianMap</h1>
         <p className="app-header__tagline">Marian apparitions through the centuries</p>
         {USE_MOCKS && <span className="app-header__badge">Demo data</span>}
+        <nav className="app-header__views" aria-label="Views">
+          {(['map', 'stats'] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-current={view === name ? 'page' : undefined}
+              onClick={() => {
+                setView(name)
+                setSidebarOpen(false)
+              }}
+            >
+              {name === 'map' ? 'Map' : 'Stats'}
+            </button>
+          ))}
+        </nav>
         <button
           type="button"
           className="button app-header__toggle"
@@ -103,7 +121,7 @@ function App() {
           aria-controls="sidebar"
           onClick={() => setSidebarOpen((open) => !open)}
         >
-          {sidebarOpen ? 'Show map' : 'Filters'}
+          {sidebarOpen ? 'Done' : 'Filters'}
         </button>
       </header>
 
@@ -129,13 +147,24 @@ function App() {
 
       <main className="map-column">
         <div className="map-area">
-          <MapView
-            data={shown}
-            selectedSlug={selectedSlug}
-            onSelect={selectFromMap}
-            onSelectGroup={openGroup}
-          />
-          <MapLegend always={filterOptions.isError} />
+          {/* The map stays mounted behind the statistics to keep its position. */}
+          <div className="map-layer" inert={view !== 'map'}>
+            <MapView
+              data={shown}
+              selectedSlug={selectedSlug}
+              onSelect={selectFromMap}
+              onSelectGroup={openGroup}
+            />
+            <MapLegend always={filterOptions.isError} />
+            {selectedSlug ? (
+              <DetailPanel slug={selectedSlug} onClose={closeDetails} />
+            ) : (
+              group.length > 0 && (
+                <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />
+              )
+            )}
+          </div>
+          {view === 'stats' && apparitions.data && <StatsView features={features} />}
           <MapStatus
             isPending={apparitions.isPending}
             isFetching={apparitions.isFetching}
@@ -144,13 +173,6 @@ function App() {
             apiUrl={API_URL}
             onRetry={() => void apparitions.refetch()}
           />
-          {selectedSlug ? (
-            <DetailPanel slug={selectedSlug} onClose={closeDetails} />
-          ) : (
-            group.length > 0 && (
-              <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />
-            )
-          )}
         </div>
         <Timeline
           features={allFeatures}
