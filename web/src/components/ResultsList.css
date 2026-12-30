@@ -5,13 +5,13 @@
   cursor: pointer;
 }
 
-.results-list ul {
+.site-list {
   margin: 0.5rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.results-list button {
+.site-list button {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -24,17 +24,17 @@
   cursor: pointer;
 }
 
-.results-list button:hover,
-.results-list button[aria-current="true"] {
+.site-list button:hover,
+.site-list button[aria-current="true"] {
   background: var(--border);
 }
 
-.results-list__title {
+.site-list__title {
   font-weight: 600;
   color: var(--heading);
 }
 
-.results-list__meta {
+.site-list__meta {
   color: var(--muted);
   font-size: 0.8rem;
 }

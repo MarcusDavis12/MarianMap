@@ -4,8 +4,17 @@ import { FALLBACK_STATUS_COLOR, STATUS_META } from '../api/status'
 import { APPROVAL_STATUSES } from '../api/types'
 
 export const SOURCE_ID = 'apparitions'
+/** Holds only the selected site, unclustered, so its ring always shows. */
+export const SELECTED_SOURCE_ID = 'selected-apparition'
 export const CLUSTER_LAYER_ID = 'apparition-clusters'
 export const POINT_LAYER_ID = 'apparition-points'
+
+/**
+ * Both the map's zoom limit and the last zoom that clusters. Keeping them
+ * equal means sites sharing a point never stack: they stay a cluster, which
+ * opens a list of its sites.
+ */
+export const MAX_ZOOM = 14
 
 /**
  * `match` expression colouring each point by its approval status, generated
@@ -52,22 +61,20 @@ export const pointLayer: LayerProps = {
   paint: {
     'circle-color': statusColor,
     'circle-radius': 7,
+    'circle-opacity': ['case', ['==', ['get', 'approximate'], true], 0.45, 1],
     'circle-stroke-width': 2,
     'circle-stroke-color': '#ffffff',
   },
 }
 
-/** A ring drawn around the currently selected site. */
-export function selectedPointLayer(slug: string | null): LayerProps {
-  return {
-    id: 'apparition-selected',
-    type: 'circle',
-    filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'slug'], slug ?? '']],
-    paint: {
-      'circle-radius': 12,
-      'circle-color': 'rgba(0, 0, 0, 0)',
-      'circle-stroke-width': 3,
-      'circle-stroke-color': '#14121a',
-    },
-  }
+/** A ring drawn around the currently selected site (or the cluster holding it). */
+export const selectedPointLayer: LayerProps = {
+  id: 'apparition-selected',
+  type: 'circle',
+  paint: {
+    'circle-radius': 12,
+    'circle-color': 'rgba(0, 0, 0, 0)',
+    'circle-stroke-width': 3,
+    'circle-stroke-color': '#14121a',
+  },
 }

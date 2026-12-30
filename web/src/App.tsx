@@ -8,9 +8,13 @@ import { MapLegend } from './components/MapLegend'
 import { MapStatus } from './components/MapStatus'
 import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
+import { SitePicker } from './components/SitePicker'
 import { EMPTY_FILTERS, toApparitionQuery, type Filters } from './filters/filters'
 import { useDebouncedValue } from './hooks/useDebouncedValue'
+import type { ApparitionFeature } from './api/types'
 import './App.css'
+
+const NO_FEATURES: ApparitionFeature[] = []
 
 /** How long filter edits (typing a search or a year) settle before refetching. */
 const FILTER_DEBOUNCE_MS = 300
@@ -18,6 +22,8 @@ const FILTER_DEBOUNCE_MS = 300
 function App() {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
+  // Sites sharing one map spot, listed until one is chosen elsewhere or closed.
+  const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const debouncedFilters = useDebouncedValue(filters, FILTER_DEBOUNCE_MS)
@@ -26,8 +32,24 @@ function App() {
   const apparitions = useApparitions(query)
   const filterOptions = useFilterOptions()
 
+  const features = apparitions.data?.features ?? NO_FEATURES
+  const group = useMemo(
+    () => features.filter((f) => groupSlugs.includes(f.properties.slug)),
+    [features, groupSlugs],
+  )
+
+  const closeGroup = useCallback(() => setGroupSlugs([]), [])
+  const selectFromMap = useCallback((slug: string) => {
+    setGroupSlugs([])
+    setSelectedSlug(slug)
+  }, [])
+  const openGroup = useCallback((slugs: string[]) => {
+    setSelectedSlug(null)
+    setGroupSlugs(slugs)
+  }, [])
   const closeDetails = useCallback(() => setSelectedSlug(null), [])
   const selectFromList = useCallback((slug: string) => {
+    setGroupSlugs([])
     setSelectedSlug(slug)
     setSidebarOpen(false)
   }, [])
@@ -36,7 +58,7 @@ function App() {
     <div className="app">
       <header className="app-header">
         <h1>MarianMap</h1>
-        <p className="app-header__tagline">Five centuries of Marian apparitions</p>
+        <p className="app-header__tagline">Marian apparitions through the centuries</p>
         {USE_MOCKS && <span className="app-header__badge">Demo data</span>}
         <button
           type="button"
@@ -62,7 +84,7 @@ function App() {
           optionsError={filterOptions.isError}
         />
         <ResultsList
-          features={apparitions.data?.features ?? []}
+          features={features}
           selectedSlug={selectedSlug}
           onSelect={selectFromList}
         />
@@ -70,7 +92,12 @@ function App() {
       </aside>
 
       <main className="map-area">
-        <MapView data={apparitions.data} selectedSlug={selectedSlug} onSelect={setSelectedSlug} />
+        <MapView
+          data={apparitions.data}
+          selectedSlug={selectedSlug}
+          onSelect={selectFromMap}
+          onSelectGroup={openGroup}
+        />
         <MapLegend />
         <MapStatus
           isPending={apparitions.isPending}
@@ -80,7 +107,13 @@ function App() {
           apiUrl={API_URL}
           onRetry={() => void apparitions.refetch()}
         />
-        {selectedSlug && <DetailPanel slug={selectedSlug} onClose={closeDetails} />}
+        {selectedSlug ? (
+          <DetailPanel slug={selectedSlug} onClose={closeDetails} />
+        ) : (
+          group.length > 0 && (
+            <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />
+          )
+        )}
       </main>
     </div>
   )

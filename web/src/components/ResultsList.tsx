@@ -1,18 +1,16 @@
+import { memo } from 'react'
 import type { ApparitionFeature } from '../api/types'
 import { formatYears } from '../format'
 import './ResultsList.css'
 
-interface ResultsListProps {
+interface SiteListProps {
   features: ApparitionFeature[]
   selectedSlug: string | null
   onSelect: (slug: string) => void
 }
 
-/**
- * The matching sites as a plain list: a keyboard- and screen-reader-friendly
- * way to reach every site the map shows.
- */
-export function ResultsList({ features, selectedSlug, onSelect }: ResultsListProps) {
+/** Sites as buttons, oldest first. */
+export function SiteList({ features, selectedSlug, onSelect }: SiteListProps) {
   const sorted = [...features].sort(
     (a, b) =>
       a.properties.startYear - b.properties.startYear ||
@@ -20,28 +18,38 @@ export function ResultsList({ features, selectedSlug, onSelect }: ResultsListPro
   )
 
   return (
-    <details className="results-list">
-      <summary>
-        {features.length} {features.length === 1 ? 'site' : 'sites'} match
-      </summary>
-      {sorted.length > 0 && (
-        <ul>
-          {sorted.map(({ properties: site }) => (
-            <li key={site.slug}>
-              <button
-                type="button"
-                aria-current={site.slug === selectedSlug || undefined}
-                onClick={() => onSelect(site.slug)}
-              >
-                <span className="results-list__title">{site.title}</span>
-                <span className="results-list__meta">
-                  {site.place}, {site.country} · {formatYears(site.startYear, site.endYear)}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </details>
+    <ul className="site-list">
+      {sorted.map(({ properties: site }) => (
+        <li key={site.slug}>
+          <button
+            type="button"
+            aria-current={site.slug === selectedSlug || undefined}
+            onClick={() => onSelect(site.slug)}
+          >
+            <span className="site-list__title">{site.title}</span>
+            <span className="site-list__meta">
+              {site.place}, {site.country} · {formatYears(site.startYear, site.endYear)}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
   )
 }
+
+/**
+ * The matching sites as a plain list: a keyboard- and screen-reader-friendly
+ * way to reach every site the map shows. Memoized because the full dataset
+ * makes it long.
+ */
+export const ResultsList = memo(function ResultsList(props: SiteListProps) {
+  const count = props.features.length
+  return (
+    <details className="results-list">
+      <summary>
+        {count} {count === 1 ? 'site' : 'sites'} match
+      </summary>
+      {count > 0 && <SiteList {...props} />}
+    </details>
+  )
+})

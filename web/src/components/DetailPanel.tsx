@@ -82,7 +82,14 @@ export function ApparitionDetails({ apparition, headingId }: ApparitionDetailsPr
         <dd>{apparition.dateText ?? formatYears(apparition.startYear, apparition.endYear)}</dd>
 
         <dt>Location</dt>
-        <dd>{formatLocation(apparition.place, apparition.region, apparition.country)}</dd>
+        <dd>
+          {formatLocation(apparition.place, apparition.region, apparition.country)}
+          {apparition.approximate && (
+            <span className="detail-panel__note">
+              Approximate location: the map shows only the region or country
+            </span>
+          )}
+        </dd>
 
         {apparition.visionaries.length > 0 && (
           <>

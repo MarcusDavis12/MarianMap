@@ -23,6 +23,8 @@ export interface ApparitionProperties {
   country: string
   countryCode: string | null
   approvalStatus: ApprovalStatus
+  /** True when only the region or country could be located. */
+  approximate: boolean
 }
 
 export interface PointGeometry {
@@ -57,6 +59,8 @@ export interface ApparitionDetail {
   /** Null until the site has been geocoded (such sites never reach the map). */
   lat: number | null
   lon: number | null
+  /** True when only the region or country could be located. */
+  approximate: boolean
   visionaries: string[]
   approvalStatus: ApprovalStatus
   approvalStatusLabel: string

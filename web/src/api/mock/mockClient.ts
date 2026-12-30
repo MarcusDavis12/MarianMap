@@ -48,6 +48,7 @@ function toFeature(site: FixtureApparition): ApparitionFeature {
       country: site.country,
       countryCode: site.countryCode,
       approvalStatus: site.approvalStatus,
+      approximate: site.approximate,
     },
   }
 }

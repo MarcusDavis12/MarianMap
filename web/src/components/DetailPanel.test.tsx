@@ -19,6 +19,7 @@ const lourdes: FixtureApparition = {
   countryCode: 'FR',
   lat: 43.0947,
   lon: -0.0458,
+  approximate: false,
   visionaries: ['Bernadette Soubirous'],
   approvalStatus: 'vatican',
   approvalStatusLabel: 'Vatican approved',
@@ -46,6 +47,17 @@ describe('DetailPanel', () => {
     expect(screen.getByText('Bernadette Soubirous')).toBeInTheDocument()
     expect(screen.getByText('Vatican approved')).toBeInTheDocument()
     expect(screen.getByText('Approved 1862')).toBeInTheDocument()
+  })
+
+  it('labels an approximate location only when it is one', async () => {
+    renderPanel({ ...lourdes, approximate: true })
+    expect(await screen.findByText(/Approximate location/)).toBeInTheDocument()
+  })
+
+  it('does not label an exact location as approximate', async () => {
+    renderPanel()
+    await screen.findByRole('heading', { name: 'Our Lady of Lourdes' })
+    expect(screen.queryByText(/Approximate location/)).not.toBeInTheDocument()
   })
 
   it('links to the source page in a new tab', async () => {
