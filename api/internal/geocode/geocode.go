@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -58,30 +59,70 @@ type CacheEntry struct {
 }
 
 // Queries returns the queries to try for loc, most precise first:
-// "place, region, country", then "place, country", then "country". Empty
-// parts and duplicates are left out.
+// "place, region, country", then "place, country", then the coarse
+// "region, country" and "country" (see IsCoarse). A compound place such as
+// "Raheny / Dublin" is tried whole and then by each of its names. Empty parts
+// and duplicates are left out, and a place that only repeats the country is
+// ignored.
 func Queries(loc Location) []string {
-	join := func(parts ...string) string {
-		var kept []string
-		for _, p := range parts {
-			if p = strings.TrimSpace(p); p != "" {
-				kept = append(kept, p)
-			}
-		}
-		return strings.Join(kept, ", ")
-	}
-	candidates := []string{
-		join(loc.Place, loc.Region, loc.Country),
-		join(loc.Place, loc.Country),
-		join(loc.Country),
-	}
 	var out []string
-	for _, q := range candidates {
-		if q != "" && (len(out) == 0 || out[len(out)-1] != q) {
+	add := func(parts ...string) {
+		if q := joinParts(parts...); q != "" && !slices.Contains(out, q) {
 			out = append(out, q)
 		}
 	}
+	places := placeNames(loc.Place)
+	if strings.EqualFold(strings.TrimSpace(loc.Place), strings.TrimSpace(loc.Country)) {
+		places = nil
+	}
+	for _, p := range places {
+		add(p, loc.Region, loc.Country)
+	}
+	for _, p := range places {
+		add(p, loc.Country)
+	}
+	add(loc.Region, loc.Country)
+	add(loc.Country)
 	return out
+}
+
+// IsCoarse reports whether query locates only loc's region or country, so
+// the resulting point is approximate. The API's SQL applies the same rule.
+func IsCoarse(query string, loc Location) bool {
+	return query == joinParts(loc.Country) || query == joinParts(loc.Region, loc.Country)
+}
+
+func joinParts(parts ...string) string {
+	var kept []string
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			kept = append(kept, p)
+		}
+	}
+	return strings.Join(kept, ", ")
+}
+
+// placeNames returns place followed by the separate names it contains:
+// "A / B" and "A near B" give A then B; "A now B" gives the modern B first.
+func placeNames(place string) []string {
+	place = strings.TrimSpace(place)
+	if place == "" {
+		return nil
+	}
+	names := []string{place}
+	if old, modern, ok := strings.Cut(place, " now "); ok {
+		return append(names, strings.TrimSpace(modern), strings.TrimSpace(old))
+	}
+	parts := strings.Split(strings.ReplaceAll(place, " near ", "/"), "/")
+	if len(parts) == 1 {
+		return names
+	}
+	for _, p := range parts {
+		if p = strings.TrimSpace(p); p != "" {
+			names = append(names, p)
+		}
+	}
+	return names
 }
 
 // Geocoder resolves locations through a cache in front of a Searcher.
