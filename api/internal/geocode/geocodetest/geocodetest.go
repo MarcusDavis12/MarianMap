@@ -28,6 +28,8 @@ type Server struct {
 	// Places maps a query to its answer; queries not in the map get an
 	// empty result (not found). Set it before making requests.
 	Places map[string]geocode.Place
+	// Businesses maps a query to a shop listed ahead of any Places answer.
+	Businesses map[string]geocode.Place
 	// FailWith, when non-zero, makes every request fail with that status.
 	FailWith int
 
@@ -67,6 +69,11 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	results := []map[string]string{}
+	if p, ok := s.Businesses[q.Get("q")]; ok {
+		results = append(results, map[string]string{
+			"lat": fmt.Sprint(p.Lat), "lon": fmt.Sprint(p.Lon), "category": "shop", "type": "books",
+		})
+	}
 	if p, ok := s.Places[q.Get("q")]; ok {
 		results = append(results, map[string]string{
 			"lat":          fmt.Sprint(p.Lat),

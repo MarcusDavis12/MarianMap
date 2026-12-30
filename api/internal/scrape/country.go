@@ -212,7 +212,7 @@ func regionCountry(name string) (string, bool) {
 }
 
 // placeOverrides fixes the country of places listed under a historical
-// state whose territory is now split. Keys are folded place names.
+// state whose territory is now split, or under the wrong country. Keys are folded place names.
 var placeOverrides = map[string]Country{
 	"medjugorje":      {Name: "Bosnia and Herzegovina", Code: "BA"},
 	"medugorje":       {Name: "Bosnia and Herzegovina", Code: "BA"},
@@ -222,6 +222,8 @@ var placeOverrides = map[string]Country{
 	"pochaiv":         {Name: "Ukraine", Code: "UA"},
 	"siluva":          {Name: "Lithuania", Code: "LT"},
 	"sluva":           {Name: "Lithuania", Code: "LT"},
+	"kharkov":         {Name: "Ukraine", Code: "UA"},
+	"maastricht":      {Name: "Netherlands", Code: "NL"},
 	"aglona":          {Name: "Latvia", Code: "LV"},
 	"marija bistrica": {Name: "Croatia", Code: "HR"},
 	"trsat":           {Name: "Croatia", Code: "HR"},

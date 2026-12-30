@@ -61,9 +61,10 @@ type CacheEntry struct {
 // Queries returns the queries to try for loc, most precise first:
 // "place, region, country", then "place, country", then the coarse
 // "region, country" and "country" (see IsCoarse). A compound place such as
-// "Raheny / Dublin" is tried whole and then by each of its names. Empty parts
-// and duplicates are left out, and a place that only repeats the country is
-// ignored.
+// "Raheny / Dublin" is tried by each of its names, never whole, which would
+// match a business listing both. A place in corrections uses its corrected
+// query instead. Empty parts and duplicates are left out, and a place that
+// only repeats the country is ignored.
 func Queries(loc Location) []string {
 	var out []string
 	add := func(parts ...string) {
@@ -73,6 +74,10 @@ func Queries(loc Location) []string {
 	}
 	places := placeNames(loc.Place)
 	if strings.EqualFold(strings.TrimSpace(loc.Place), strings.TrimSpace(loc.Country)) {
+		places = nil
+	}
+	if q, ok := correction(loc); ok {
+		add(q)
 		places = nil
 	}
 	for _, p := range places {
@@ -102,22 +107,18 @@ func joinParts(parts ...string) string {
 	return strings.Join(kept, ", ")
 }
 
-// placeNames returns place followed by the separate names it contains:
-// "A / B" and "A near B" give A then B; "A now B" gives the modern B first.
+// placeNames returns the separate names place contains: "A / B" and
+// "A near B" give A then B; "A now B" gives the modern B first.
 func placeNames(place string) []string {
 	place = strings.TrimSpace(place)
 	if place == "" {
 		return nil
 	}
-	names := []string{place}
 	if old, modern, ok := strings.Cut(place, " now "); ok {
-		return append(names, strings.TrimSpace(modern), strings.TrimSpace(old))
+		return []string{strings.TrimSpace(modern), strings.TrimSpace(old)}
 	}
-	parts := strings.Split(strings.ReplaceAll(place, " near ", "/"), "/")
-	if len(parts) == 1 {
-		return names
-	}
-	for _, p := range parts {
+	var names []string
+	for _, p := range strings.Split(strings.ReplaceAll(place, " near ", "/"), "/") {
 		if p = strings.TrimSpace(p); p != "" {
 			names = append(names, p)
 		}
