@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -68,18 +69,38 @@ type searchResult struct {
 	Lat         string `json:"lat"`
 	Lon         string `json:"lon"`
 	DisplayName string `json:"display_name"`
+	Category    string `json:"category"`
+	Type        string `json:"type"`
 }
 
-// Search looks up query and returns the best match. found is false when
-// Nominatim has no result. countryCode (ISO 3166-1 alpha-2), when not
+// isBusiness reports whether r is a shop, office or similar listing, which
+// matches a place name only by coincidence ("Bank of Ireland, Raheny").
+func (r searchResult) isBusiness() bool {
+	switch r.Category {
+	case "shop", "office", "craft":
+		return true
+	case "amenity":
+		switch r.Type {
+		case "place_of_worship", "monastery", "grave_yard":
+			return false
+		}
+		return true
+	}
+	return false
+}
+
+// Search looks up query and returns the best match that is not a business.
+// found is false when there is none. countryCode (ISO 3166-1 alpha-2), when not
 // empty, restricts results to that country.
 func (n *Nominatim) Search(ctx context.Context, query, countryCode string) (place Place, found bool, err error) {
 	params := url.Values{
 		"q":      {query},
 		"format": {"jsonv2"},
-		"limit":  {"1"},
+		"limit":  {"5"},
 	}
-	if countryCode != "" {
+	// OpenStreetMap files Puerto Rico under the US, so its own code matches
+	// nothing.
+	if countryCode != "" && countryCode != "PR" {
 		params.Set("countrycodes", strings.ToLower(countryCode))
 	}
 	if err := n.limiter.Wait(ctx); err != nil {
@@ -106,6 +127,7 @@ func (n *Nominatim) Search(ctx context.Context, query, countryCode string) (plac
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&results); err != nil {
 		return Place{}, false, fmt.Errorf("nominatim: decode response for %q: %w", query, err)
 	}
+	results = slices.DeleteFunc(results, searchResult.isBusiness)
 	if len(results) == 0 {
 		return Place{}, false, nil
 	}

@@ -26,16 +26,18 @@ func TestQueries(t *testing.T) {
 		{geocode.Location{Country: "Egypt"}, []string{"Egypt"}},
 		{geocode.Location{Place: "Italy", Country: "Italy"}, []string{"Italy"}},
 		{geocode.Location{Place: "Raheny / Dublin", Country: "Ireland"},
-			[]string{"Raheny / Dublin, Ireland", "Raheny, Ireland", "Dublin, Ireland", "Ireland"}},
+			[]string{"Raheny, Ireland", "Dublin, Ireland", "Ireland"}},
 		{geocode.Location{Place: "Yardville/Marlboro", Region: "NJ", Country: "United States"},
-			[]string{"Yardville/Marlboro, NJ, United States", "Yardville, NJ, United States", "Marlboro, NJ, United States",
-				"Yardville/Marlboro, United States", "Yardville, United States", "Marlboro, United States",
+			[]string{"Yardville, NJ, United States", "Marlboro, NJ, United States",
+				"Yardville, United States", "Marlboro, United States",
 				"NJ, United States", "United States"}},
 		{geocode.Location{Place: "Robinsonville now Champion", Country: "United States"},
-			[]string{"Robinsonville now Champion, United States", "Champion, United States", "Robinsonville, United States", "United States"}},
+			[]string{"Champion, United States", "Robinsonville, United States", "United States"}},
 		{geocode.Location{Place: "Pleskop near Vannes", Country: "France"},
-			[]string{"Pleskop near Vannes, France", "Pleskop, France", "Vannes, France", "France"}},
+			[]string{"Pleskop, France", "Vannes, France", "France"}},
 		{geocode.Location{}, nil},
+		{geocode.Location{Place: "Mozul", Country: "Iraq"}, []string{"Mosul, Iraq", "Iraq"}},
+		{geocode.Location{Place: "Liguria", Region: "Liguria", Country: "Italy"}, []string{"Liguria, Italy", "Italy"}},
 	}
 	for _, tt := range tests {
 		if got := geocode.Queries(tt.loc); !slices.Equal(got, tt.want) {
@@ -81,6 +83,32 @@ func TestNominatimSearch(t *testing.T) {
 	}
 	if !strings.HasPrefix(reqs[0].UserAgent, "marianmap-ingest/") {
 		t.Errorf("user agent = %q", reqs[0].UserAgent)
+	}
+}
+
+func TestNominatimSkipsBusinesses(t *testing.T) {
+	srv := geocodetest.New(t, map[string]geocode.Place{"Raheny, Ireland": {Lat: 53.38, Lon: -6.17}})
+	srv.Businesses = map[string]geocode.Place{
+		"Raheny, Ireland": {Lat: 1, Lon: 1},
+		"Rye, Argentina":  {Lat: 2, Lon: 2},
+	}
+	n := newClient(srv, time.Millisecond)
+	p, found, err := n.Search(context.Background(), "Raheny, Ireland", "IE")
+	if err != nil || !found || p.Lat != 53.38 {
+		t.Errorf("Search = %+v, %v, %v; want the place after the business", p, found, err)
+	}
+	if _, found, err := n.Search(context.Background(), "Rye, Argentina", "AR"); err != nil || found {
+		t.Errorf("only a business matched: found %v, err %v; want not found", found, err)
+	}
+}
+
+func TestNominatimPuertoRicoHasNoCountryFilter(t *testing.T) {
+	srv := geocodetest.New(t, nil)
+	if _, _, err := newClient(srv, time.Millisecond).Search(context.Background(), "San Juan, Puerto Rico", "PR"); err != nil {
+		t.Fatal(err)
+	}
+	if got := srv.Requests()[0].CountryCodes; got != "" {
+		t.Errorf("countrycodes = %q, want none", got)
 	}
 }
 
