@@ -40,6 +40,22 @@ export function Sheet({ labelledBy, closeLabel, onClose, children }: SheetProps)
   const [stop, setStop] = useState<SheetStop>('half')
   useEscapeKey(onClose)
 
+  // Closing hands the focus back to what opened the sheet, or to the map if
+  // that is gone. Read while rendering, before the content takes the focus.
+  const [opener] = useState(() => document.activeElement)
+  useEffect(
+    () => () => {
+      // Something else has it already, such as the sheet that follows.
+      if (document.activeElement !== document.body) return
+      const target =
+        opener?.isConnected && opener !== document.body
+          ? opener
+          : document.querySelector('.maplibregl-canvas')
+      if (target instanceof HTMLElement) target.focus({ preventScroll: true })
+    },
+    [opener],
+  )
+
   const sheetRef = useRef<HTMLElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   // At its lowest the sheet only has room for the title, so show that.

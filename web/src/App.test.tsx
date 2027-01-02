@@ -201,7 +201,10 @@ describe('App', () => {
     const list = await screen.findByRole('region', { name: '9 sites' })
     await user.click(within(list).getByRole('button', { name: /Our Lady of Akita/ }))
 
-    expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Akita' })).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(within(list).getByRole('button', { name: /Our Lady of Akita/ })).toHaveFocus()
   })
 
   it('shows a friendly message when the API is unreachable', async () => {
