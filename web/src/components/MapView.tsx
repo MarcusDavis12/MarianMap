@@ -103,7 +103,16 @@ export function MapView({
     [data],
   )
   const showDensity = dense.features.length > 0
-  const clusters = useMemo(() => clusterLayer(showDensity), [showDensity])
+  const layers = useMemo(
+    () => ({
+      density: densityLayer(scheme),
+      clusters: clusterLayer(scheme, showDensity),
+      points: pointLayer(scheme),
+      halo: selectedHaloLayer(scheme),
+      selected: selectedPointLayer(scheme),
+    }),
+    [scheme, showDensity],
+  )
 
   const focusedSlug = useRef<string | null>(null)
   // A site named in the address when the page opened, to zoom in on.
@@ -226,7 +235,7 @@ export function MapView({
       />
       {firstLabel && showDensity && (
         <Source id={DENSITY_SOURCE_ID} type="geojson" data={dense}>
-          <Layer {...densityLayer} beforeId={firstLabel} />
+          <Layer {...layers.density} beforeId={firstLabel} />
         </Source>
       )}
       <Source
@@ -238,12 +247,12 @@ export function MapView({
         clusterRadius={CLUSTER_RADIUS}
         clusterProperties={ringClusterProperties}
       >
-        <Layer {...clusters} />
-        <Layer {...pointLayer} />
+        <Layer {...layers.clusters} />
+        <Layer {...layers.points} />
       </Source>
       <Source id={SELECTED_SOURCE_ID} type="geojson" data={selected}>
-        <Layer {...selectedHaloLayer} />
-        <Layer {...selectedPointLayer} />
+        <Layer {...layers.halo} />
+        <Layer {...layers.selected} />
       </Source>
       {hovered && CAN_HOVER && <MapHoverCard {...hovered} />}
     </Map>

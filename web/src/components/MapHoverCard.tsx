@@ -1,4 +1,4 @@
-import { STATUS_META } from '../api/status'
+import { STATUS_META, statusSwatch } from '../api/status'
 import { APPROVAL_STATUSES } from '../api/types'
 import './MapHoverCard.css'
 
@@ -35,7 +35,7 @@ export function MapHoverCard({ x, y, properties, mapWidth }: MapHoverCardProps) 
         <ul>
           {APPROVAL_STATUSES.filter((status) => Number(properties[status]) > 0).map((status) => (
             <li key={status}>
-              <span className="swatch" style={{ backgroundColor: STATUS_META[status].color }} />
+              <span className="swatch" style={{ backgroundColor: statusSwatch(status) }} />
               {STATUS_META[status].label}
               <b>{Number(properties[status]).toLocaleString('en')}</b>
             </li>

@@ -1,19 +1,22 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl'
-import { STATUS_META } from '../api/status'
+import { statusColor } from '../api/status'
 import { APPROVAL_STATUSES, type ApprovalStatus } from '../api/types'
+import type { ColorScheme } from '../hooks/useColorScheme'
 
 /**
  * Cluster rings: donuts split by approval status. Each is an image drawn the
  * first time the map asks for it, and its id says what to draw:
- * `ring/<outer radius>/<parts per status>`. Shares are rounded to PARTS, so
+ * `ring/<theme>/<outer radius>/<parts per status>`. Shares are rounded to PARTS, so
  * clusters that look alike share one image.
  */
 
 const PREFIX = 'ring'
 const PARTS = 24
 const WIDTH = 6
-/** White edge that separates a ring from the map and from other rings. */
+/** Edge that separates a ring from the map and from other rings. */
 const EDGE = 2
+/** Fills the edge and the middle, behind the count. */
+export const RING_GROUND = { light: '#ffffff', dark: '#0a1230' } as const
 const GAP_RADIANS = 0.07
 const TURN = Math.PI * 2
 
@@ -39,9 +42,9 @@ export const RING_RADIUS = [
 ] as unknown as ExpressionSpecification
 
 /** The image id for a cluster. A status that is present gets at least one part. */
-export const ringImage = [
+export const ringImage = (scheme: ColorScheme) => [
   'concat',
-  `${PREFIX}/`,
+  `${PREFIX}/${scheme}/`,
   RING_RADIUS,
   '/',
   ...APPROVAL_STATUSES.flatMap((status, index) => [
@@ -53,17 +56,18 @@ export const ringImage = [
       0,
     ],
   ]),
-] as unknown as ExpressionSpecification
+]
 
 export interface Ring {
+  scheme: ColorScheme
   radius: number
   slices: { status: ApprovalStatus; from: number; to: number }[]
 }
 
 /** Reads an image id back; null when it is not a ring's. Angles are in radians. */
 export function parseRing(id: string): Ring | null {
-  const [prefix, radius, list] = id.split('/')
-  if (prefix !== PREFIX || !list) return null
+  const [prefix, scheme, radius, list] = id.split('/')
+  if (prefix !== PREFIX || !list || (scheme !== 'light' && scheme !== 'dark')) return null
   const parts = list.split(',').map(Number)
   const total = parts.reduce((sum, part) => sum + part, 0)
   if (!(Number(radius) > 0) || !(total > 0) || parts.length !== APPROVAL_STATUSES.length) return null
@@ -74,10 +78,10 @@ export function parseRing(id: string): Ring | null {
     at += (parts[index] / total) * TURN
     return parts[index] > 0 ? [{ status, from, to: at }] : []
   })
-  return { radius: Number(radius), slices }
+  return { scheme, radius: Number(radius), slices }
 }
 
-function drawRing({ radius, slices }: Ring, pixelRatio: number): ImageData | null {
+function drawRing({ scheme, radius, slices }: Ring, pixelRatio: number): ImageData | null {
   const size = Math.ceil((radius + EDGE) * 2 * pixelRatio)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = size
@@ -88,7 +92,7 @@ function drawRing({ radius, slices }: Ring, pixelRatio: number): ImageData | nul
 
   context.beginPath()
   context.arc(0, 0, radius + EDGE, 0, TURN)
-  context.fillStyle = '#ffffff'
+  context.fillStyle = RING_GROUND[scheme]
   context.fill()
 
   const gap = slices.length > 1 ? GAP_RADIANS / 2 : 0
@@ -97,7 +101,7 @@ function drawRing({ radius, slices }: Ring, pixelRatio: number): ImageData | nul
     context.beginPath()
     // Starts at twelve o'clock.
     context.arc(0, 0, radius - WIDTH / 2, from + gap - TURN / 4, to - gap - TURN / 4)
-    context.strokeStyle = STATUS_META[status].color
+    context.strokeStyle = statusColor(status, scheme)
     context.stroke()
   }
   return context.getImageData(0, 0, size, size)

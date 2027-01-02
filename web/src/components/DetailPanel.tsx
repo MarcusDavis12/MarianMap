@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import { ApiError } from '../api/client'
 import { useApparition } from '../api/queries'
-import { STATUS_META } from '../api/status'
+import { statusSwatch } from '../api/status'
 import type { ApparitionDetail } from '../api/types'
 import { EMPTY_FILTERS } from '../filters/filters'
 import { formatLocation, formatYears } from '../format'
@@ -76,8 +76,6 @@ function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
     }
   }, [apparition.title, apparition.startYear])
 
-  const statusColor = STATUS_META[apparition.approvalStatus]?.color
-
   return (
     <article className="detail-panel__body">
       <h2 id={headingId} ref={headingRef} tabIndex={-1}>
@@ -114,7 +112,7 @@ function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
         <dt>Approval status</dt>
         <dd>
           <span className="detail-panel__status">
-            <span className="swatch" style={{ backgroundColor: statusColor }} aria-hidden="true" />
+            <span className="swatch" style={{ backgroundColor: statusSwatch(apparition.approvalStatus) }} aria-hidden="true" />
             {apparition.approvalStatusLabel}
           </span>
           {apparition.approvalNote && (

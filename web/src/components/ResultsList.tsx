@@ -1,5 +1,5 @@
 import { memo, useId, useState } from 'react'
-import { STATUS_META } from '../api/status'
+import { STATUS_META, statusSwatch } from '../api/status'
 import type { ApparitionFeature } from '../api/types'
 import { formatYears } from '../format'
 import './ResultsList.css'
@@ -45,7 +45,7 @@ export function SiteList({ features, selectedSlug, onSelect }: SiteListProps) {
               </span>
               <span
                 className="swatch"
-                style={{ backgroundColor: STATUS_META[site.approvalStatus]?.color }}
+                style={{ backgroundColor: statusSwatch(site.approvalStatus) }}
                 aria-hidden="true"
               />
               <span className="visually-hidden">{STATUS_META[site.approvalStatus]?.label}</span>

@@ -170,13 +170,14 @@ input[aria-invalid="true"] {
   flex: none;
   width: 0.8rem;
   height: 0.8rem;
-  border: 2px solid #fff;
+  border: 2px solid light-dark(#fff, transparent);
   border-radius: 50%;
-  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25);
+  background-clip: padding-box;
+  box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / 0.25), transparent);
 }
 
 .swatch--approximate {
-  background: var(--muted);
+  background-color: var(--muted);
   opacity: 0.45;
 }
 

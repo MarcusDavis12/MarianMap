@@ -1,5 +1,5 @@
 import { useId, useState, type ChangeEvent } from 'react'
-import { STATUS_META } from '../api/status'
+import { statusSwatch } from '../api/status'
 import { APPROVAL_STATUSES, type FilterOptions } from '../api/types'
 import {
   EMPTY_FILTERS,
@@ -132,7 +132,7 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
                   />
                   <span
                     className="swatch"
-                    style={{ backgroundColor: STATUS_META[status.value]?.color }}
+                    style={{ backgroundColor: statusSwatch(status.value) }}
                     aria-hidden="true"
                   />
                   <span className="filter-panel__label">{status.label}</span>

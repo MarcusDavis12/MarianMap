@@ -1,8 +1,12 @@
 import { useState } from 'react'
-import { STATUS_META } from '../api/status'
+import { STATUS_META, statusSwatch } from '../api/status'
 import { APPROVAL_STATUSES } from '../api/types'
 import { DENSITY_COLORS } from './mapLayers'
 import './MapLegend.css'
+
+const SCALE = DENSITY_COLORS.light
+  .map((light, index) => `light-dark(${light}, ${DENSITY_COLORS.dark[index]})`)
+  .join(', ')
 
 interface MapLegendProps {
   /** Whether the density surface is drawn at far zooms. */
@@ -25,7 +29,7 @@ export function MapLegend({ density, always = false }: MapLegendProps) {
         <p className="map-legend__scale">
           Fewer
           <span
-            style={{ background: `linear-gradient(to right, transparent, ${DENSITY_COLORS.join(', ')})` }}
+            style={{ background: `linear-gradient(to right, transparent, ${SCALE})` }}
             aria-hidden="true"
           />
           more reports
@@ -39,7 +43,7 @@ export function MapLegend({ density, always = false }: MapLegendProps) {
           <li key={status}>
             <span
               className="swatch"
-              style={{ backgroundColor: STATUS_META[status].color }}
+              style={{ backgroundColor: statusSwatch(status) }}
               aria-hidden="true"
             />
             {STATUS_META[status].label}

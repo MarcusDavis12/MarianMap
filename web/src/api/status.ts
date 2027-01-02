@@ -1,10 +1,11 @@
+import type { ColorScheme } from '../hooks/useColorScheme'
 import type { ApprovalStatus } from './types'
 
 interface StatusMeta {
   label: string
-  /** On the map, which is always light. */
+  /** In the light theme. */
   color: string
-  /** The same hue, stepped for the dark theme's surface. */
+  /** The same hue, stepped for the dark theme. */
   darkColor: string
 }
 
@@ -27,7 +28,16 @@ export const STATUS_META: Record<ApprovalStatus, StatusMeta> = {
   no_decision: { label: 'No decision / unknown', color: '#6b7280', darkColor: '#8692a3' },
 }
 
-export const FALLBACK_STATUS_COLOR = STATUS_META.no_decision.color
+/** A status's colour where CSS cannot reach, as on the map. */
+export function statusColor(status: ApprovalStatus, scheme: ColorScheme): string {
+  const { color, darkColor } = STATUS_META[status] ?? STATUS_META.no_decision
+  return scheme === 'dark' ? darkColor : color
+}
+
+/** The same colour in CSS, where it follows the theme by itself. */
+export function statusSwatch(status: ApprovalStatus): string {
+  return `light-dark(${statusColor(status, 'light')}, ${statusColor(status, 'dark')})`
+}
 
 /** Quiet fill for "no decision" in charts, where it is most of every total. */
 const NO_DECISION_FILL = 'light-dark(#c3cad4, #47548a)'
@@ -35,6 +45,5 @@ const NO_DECISION_FILL = 'light-dark(#c3cad4, #47548a)'
 /** CSS colour of a status in a chart, for the light and the dark theme. */
 export function statusFill(status: ApprovalStatus): string {
   if (status === 'no_decision') return NO_DECISION_FILL
-  const { color, darkColor } = STATUS_META[status]
-  return `light-dark(${color}, ${darkColor})`
+  return statusSwatch(status)
 }
