@@ -16,6 +16,23 @@
   cursor: pointer;
 }
 
+.map-legend p {
+  max-width: 15rem;
+  margin-top: 0.3rem;
+}
+
+.map-legend__scale {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.map-legend__scale span {
+  flex: 1;
+  height: 0.6rem;
+  border-radius: 2px;
+}
+
 .map-legend ul {
   margin: 0.4rem 0 0;
   padding: 0;
@@ -30,7 +47,7 @@
 }
 
 @media (min-width: 48.01rem) {
-  .map-legend[data-always="false"] {
+  .map-legend[data-always="false"] ul {
     display: none;
   }
 }

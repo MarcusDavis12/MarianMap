@@ -9,15 +9,15 @@ An interactive world map of Marian apparition sites. Pan and zoom across nearly 
 
 **Status:** v1.0.0 release.
 
-[![MarianMap showing clustered apparition sites on a world map, with filters on the left and a timeline below](docs/images/map.png)](https://marianmap.com)
+[![MarianMap showing where apparition reports are concentrated on a world map, with filters on the left and a timeline below](docs/images/map.png)](https://marianmap.com)
 
 ## Features
 
-- Every located apparition in the dataset on a clustered world map, coloured by approval status
+- Every located apparition in the dataset on a world map: a density surface from afar, then rings that split each group of sites by approval status, then single sites
 - Search by site, place or country, and filters for years, country and approval status
 - A detail panel for each site: date, location, visionaries, approval status and a link to the source
 - A timeline with a year range slider and playback
-- A statistics view of the filtered sites by century, approval status and country
+- A statistics view that opens with findings from the whole dataset (feast days, waves, the moving centre of reports), then counts the filtered sites by century, country, period and approval status
 - Shareable URLs for a filtered view or a single site
 - Keyboard and screen-reader support, a dark theme and a phone layout
 
@@ -200,7 +200,8 @@ web/src/
   components/          # map, filters, results, details, timeline, statistics
   filters/             # filter state and its mapping to the API
   hooks/               # small shared hooks
-  stats/               # counts behind the statistics view
+  map/                 # the status rings drawn for clusters
+  stats/               # counts and findings behind the statistics view
   timeline/            # year scale and playback
   url/                 # keeps the address in step with what is on screen
 docs/                  # API and data contract, ingestion guide

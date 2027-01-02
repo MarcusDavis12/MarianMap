@@ -8,6 +8,7 @@ import { DetailPanel } from './components/DetailPanel'
 import { FilterPanel } from './components/FilterPanel'
 import { MapLegend } from './components/MapLegend'
 import { MapStatus } from './components/MapStatus'
+import { densitySites } from './components/mapLayers'
 import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
 import { SitePicker } from './components/SitePicker'
@@ -88,6 +89,7 @@ function App() {
     [allFeatures, years],
   )
   const features = shown.features
+  const dense = useMemo(() => densitySites(features).length > 0, [features])
   const group = useMemo(
     () => features.filter((f) => groupSlugs.includes(f.properties.slug)),
     [features, groupSlugs],
@@ -195,7 +197,7 @@ function App() {
               onSelect={selectFromMap}
               onSelectGroup={openGroup}
             />
-            <MapLegend always={filterOptions.isError} />
+            <MapLegend density={dense} always={filterOptions.isError} />
             {selectedSlug ? (
               <DetailPanel slug={selectedSlug} onClose={closeDetails} />
             ) : (

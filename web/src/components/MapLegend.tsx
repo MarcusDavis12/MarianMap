@@ -1,20 +1,39 @@
+import { useState } from 'react'
 import { STATUS_META } from '../api/status'
 import { APPROVAL_STATUSES } from '../api/types'
+import { DENSITY_COLORS } from './mapLayers'
 import './MapLegend.css'
 
 interface MapLegendProps {
+  /** Whether the density surface is drawn at far zooms. */
+  density: boolean
   /**
-   * Shows the key on wide screens too. Normally the sidebar's status filter
-   * serves as the key there, so this one appears only on narrow screens.
+   * Lists the statuses on wide screens too. Normally the sidebar's status
+   * filter serves as their key there.
    */
   always?: boolean
 }
 
-/** Key for the point colours. Clusters are explained by their count label. */
-export function MapLegend({ always = false }: MapLegendProps) {
+/** Explains the density, the rings and the point colours. */
+export function MapLegend({ density, always = false }: MapLegendProps) {
+  // Room enough on a wide map; on a phone it would cover the sites.
+  const [startsOpen] = useState(() => window.innerWidth > 768)
   return (
-    <details className="map-legend" data-always={always}>
+    <details className="map-legend" data-always={always} open={startsOpen}>
       <summary>Key</summary>
+      {density && (
+        <p className="map-legend__scale">
+          Fewer
+          <span
+            style={{ background: `linear-gradient(to right, transparent, ${DENSITY_COLORS.join(', ')})` }}
+            aria-hidden="true"
+          />
+          more reports
+        </p>
+      )}
+      <p>
+        {density ? 'Zoom in for rings, which' : 'Rings'} split each group of sites by approval status.
+      </p>
       <ul>
         {APPROVAL_STATUSES.map((status) => (
           <li key={status}>

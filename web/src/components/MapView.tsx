@@ -7,20 +7,25 @@ import Map, {
   Layer,
   NavigationControl,
   Source,
+  type MapEvent,
   type MapLayerMouseEvent,
   type MapRef,
   type MapStyleDataEvent,
 } from 'react-map-gl/maplibre'
 import type { ApparitionCollection } from '../api/types'
+import { provideRings, ringClusterProperties } from '../map/rings'
+import { MapHoverCard, type HoveredFeature } from './MapHoverCard'
 import {
   CLUSTER_LAYER_ID,
   CLUSTER_RADIUS,
+  DENSITY_SOURCE_ID,
   MAX_ZOOM,
   POINT_LAYER_ID,
   SELECTED_SOURCE_ID,
   SOURCE_ID,
-  clusterCountLayer,
   clusterLayer,
+  densityLayer,
+  densitySites,
   pointLayer,
   selectedHaloLayer,
   selectedPointLayer,
@@ -57,6 +62,9 @@ const FOCUS_ZOOM = 5
 /** Keeps a lone site's surroundings in view when fitting the map to it. */
 const FIT_MAX_ZOOM = 7
 
+/** False on touch screens, where a tap would flash the card. */
+const CAN_HOVER = window.matchMedia?.('(hover: hover)').matches ?? true
+
 const EMPTY_COLLECTION: ApparitionCollection = { type: 'FeatureCollection', features: [] }
 
 interface MapViewProps {
@@ -77,7 +85,8 @@ export function MapView({
   onSelectGroup,
 }: MapViewProps) {
   const mapRef = useRef<MapRef>(null)
-  const [cursor, setCursor] = useState<string>()
+  const [hovered, setHovered] = useState<HoveredFeature & { mapWidth: number }>()
+  const [firstLabel, setFirstLabel] = useState<string>()
   const [loaded, setLoaded] = useState(false)
 
   const selected = useMemo<ApparitionCollection>(
@@ -87,6 +96,13 @@ export function MapView({
     }),
     [data, selectedSlug],
   )
+
+  const dense = useMemo<ApparitionCollection>(
+    () => ({ type: 'FeatureCollection', features: densitySites(data.features) }),
+    [data],
+  )
+  const showDensity = dense.features.length > 0
+  const clusters = useMemo(() => clusterLayer(showDensity), [showDensity])
 
   const focusedSlug = useRef<string | null>(null)
   // A site named in the address when the page opened, to zoom in on.
@@ -163,6 +179,27 @@ export function MapView({
     }
   }
 
+  function handleLoad({ target: map }: MapEvent) {
+    setFirstLabel(map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id)
+    setLoaded(true)
+  }
+
+  function handleHover({ features, target: map }: MapLayerMouseEvent) {
+    const feature = features?.[0]
+    if (!feature || feature.geometry.type !== 'Point') return setHovered(undefined)
+    const { x, y } = map.project(feature.geometry.coordinates as [number, number])
+    setHovered((current) =>
+      current?.x === x && current.y === y
+        ? current
+        : { x, y, properties: feature.properties, mapWidth: map.getContainer().clientWidth },
+    )
+  }
+
+  function prepareStyle(event: MapStyleDataEvent) {
+    provideRings(event.target)
+    tintBaseMap(event)
+  }
+
   function tintBaseMap({ target: map }: MapStyleDataEvent) {
     for (const [layer, property, color] of BASE_COLORS) {
       if (map.getLayer(layer) && map.getPaintProperty(layer, property) !== color) {
@@ -180,12 +217,13 @@ export function MapView({
       mapStyle={MAP_STYLE}
       style={{ width: '100%', height: '100%' }}
       interactiveLayerIds={[CLUSTER_LAYER_ID, POINT_LAYER_ID]}
-      cursor={cursor}
-      onMouseEnter={() => setCursor('pointer')}
-      onMouseLeave={() => setCursor(undefined)}
+      cursor={hovered && 'pointer'}
+      onMouseMove={handleHover}
+      onMouseOut={() => setHovered(undefined)}
+      onMoveStart={() => setHovered(undefined)}
       onClick={(event) => void handleClick(event)}
-      onLoad={() => setLoaded(true)}
-      onStyleData={tintBaseMap}
+      onLoad={handleLoad}
+      onStyleData={prepareStyle}
       attributionControl={false}
     >
       <NavigationControl position="top-left" />
@@ -194,6 +232,11 @@ export function MapView({
         compact
         customAttribution='Apparition data: <a href="https://miraclehunter.com/" target="_blank" rel="noopener">The Miracle Hunter</a>'
       />
+      {firstLabel && showDensity && (
+        <Source id={DENSITY_SOURCE_ID} type="geojson" data={dense}>
+          <Layer {...densityLayer} beforeId={firstLabel} />
+        </Source>
+      )}
       <Source
         id={SOURCE_ID}
         type="geojson"
@@ -201,15 +244,16 @@ export function MapView({
         cluster
         clusterMaxZoom={MAX_ZOOM}
         clusterRadius={CLUSTER_RADIUS}
+        clusterProperties={ringClusterProperties}
       >
-        <Layer {...clusterLayer} />
-        <Layer {...clusterCountLayer} />
+        <Layer {...clusters} />
         <Layer {...pointLayer} />
       </Source>
       <Source id={SELECTED_SOURCE_ID} type="geojson" data={selected}>
         <Layer {...selectedHaloLayer} />
         <Layer {...selectedPointLayer} />
       </Source>
+      {hovered && CAN_HOVER && <MapHoverCard {...hovered} />}
     </Map>
   )
 }

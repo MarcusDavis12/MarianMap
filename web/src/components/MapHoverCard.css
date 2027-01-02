@@ -1,0 +1,42 @@
+.hover-card {
+  position: absolute;
+  z-index: 4;
+  width: max-content;
+  max-width: 17rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  pointer-events: none;
+  /* Above the point; --below flips it under points near the top. */
+  transform: translate(-50%, calc(-100% - 2.1rem));
+}
+
+.hover-card[data-below="true"] {
+  transform: translate(-50%, 2.1rem);
+}
+
+.hover-card strong {
+  display: block;
+  color: var(--heading);
+}
+
+.hover-card ul {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hover-card li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hover-card li b {
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
