@@ -1,18 +1,23 @@
 :root {
-  --bg: #f3f6fa;
-  --surface: #ffffff;
-  --border: #d9e0ea;
-  --text: #36404f;
-  --heading: #13243d;
-  --muted: #5d6879;
-  --accent: #1d4f91;
-  --accent-contrast: #ffffff;
-  --accent-soft: #e6eef8;
-  --brand: #16335b;
-  --brand-muted: #b9cbe4;
-  --danger: #b91c1c;
-  --focus: #2563eb;
-  --shadow: 0 6px 20px rgb(19 36 61 / 0.16);
+  /* Dark is a night sky: lapis blues, with gold left to the data. */
+  --bg: light-dark(#f3f6fa, #0a1230);
+  --surface: light-dark(#ffffff, #111a3a);
+  /* Cards that float above the map. */
+  --raised: light-dark(#ffffff, #1d2956);
+  --border: light-dark(#d9e0ea, #2a3767);
+  /* Edges of inputs, which must stand out on their own. */
+  --control: light-dark(#d9e0ea, #5a68a0);
+  --text: light-dark(#36404f, #c9d0ea);
+  --heading: light-dark(#13243d, #e9ecf8);
+  --muted: light-dark(#5d6879, #949fca);
+  --accent: light-dark(#1d4f91, #8ea2ff);
+  --accent-contrast: light-dark(#ffffff, #0a1230);
+  --accent-soft: light-dark(#e6eef8, #232f60);
+  --brand: light-dark(#16335b, #0a1230);
+  --brand-muted: light-dark(#b9cbe4, #a9b4dc);
+  --danger: light-dark(#b91c1c, #ff8a8a);
+  --focus: light-dark(#2563eb, #b9c5ff);
+  --shadow: 0 6px 20px light-dark(rgb(19 36 61 / 0.16), rgb(3 6 20 / 0.6));
   --radius: 0.5rem;
   --header-height: 3.5rem;
   --sidebar-width: 22rem;
@@ -28,24 +33,6 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1722;
-    --surface: #17212f;
-    --border: #2d3a4c;
-    --text: #c3cddb;
-    --heading: #f1f5fa;
-    --muted: #93a1b5;
-    --accent: #8db8ee;
-    --accent-contrast: #0f1722;
-    --accent-soft: #22324a;
-    --brand: #12294a;
-    --danger: #f87171;
-    --focus: #93c5fd;
-    --shadow: 0 8px 24px rgb(0 0 0 / 0.5);
-  }
 }
 
 *,
@@ -104,13 +91,48 @@ input[type="checkbox"] {
   accent-color: var(--accent);
 }
 
+/* The browser's own dark checkbox is a brown grey that clashes with the blues. */
+@media not (forced-colors: active) {
+  input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 0.85rem;
+    height: 0.85rem;
+    margin: 0.2rem;
+    border: 1px solid light-dark(#767676, #7482bd);
+    border-radius: 3px;
+    background: light-dark(#ffffff, var(--bg));
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: var(--accent);
+    background: var(--accent);
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: "";
+    width: 0.25rem;
+    height: 0.5rem;
+    border: solid var(--accent-contrast);
+    border-width: 0 2px 2px 0;
+    transform: translateY(-1px) rotate(45deg);
+  }
+}
+
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
 input[type="search"],
 input[type="number"] {
   width: 100%;
   padding: 0.4rem 0.6rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: light-dark(var(--surface), var(--bg));
   color: var(--text);
 }
 

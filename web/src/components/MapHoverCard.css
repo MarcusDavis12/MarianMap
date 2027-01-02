@@ -5,7 +5,7 @@
   max-width: 17rem;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--raised);
   box-shadow: var(--shadow);
   font-size: 0.85rem;
   line-height: 1.4;

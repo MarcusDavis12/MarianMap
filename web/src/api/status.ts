@@ -30,7 +30,7 @@ export const STATUS_META: Record<ApprovalStatus, StatusMeta> = {
 export const FALLBACK_STATUS_COLOR = STATUS_META.no_decision.color
 
 /** Quiet fill for "no decision" in charts, where it is most of every total. */
-const NO_DECISION_FILL = 'light-dark(#c3cad4, #46546a)'
+const NO_DECISION_FILL = 'light-dark(#c3cad4, #47548a)'
 
 /** CSS colour of a status in a chart, for the light and the dark theme. */
 export function statusFill(status: ApprovalStatus): string {

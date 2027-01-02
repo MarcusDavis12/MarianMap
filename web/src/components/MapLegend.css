@@ -5,7 +5,7 @@
   z-index: 5;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--raised);
   box-shadow: var(--shadow);
   font-size: 0.8rem;
 }

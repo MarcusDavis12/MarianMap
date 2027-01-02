@@ -8,7 +8,7 @@
   padding: 0.5rem 0.9rem;
   transform: translateX(-50%);
   border-radius: var(--radius);
-  background: var(--surface);
+  background: var(--raised);
   box-shadow: var(--shadow);
   font-size: 0.9rem;
 }
