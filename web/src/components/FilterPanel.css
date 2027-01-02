@@ -76,12 +76,6 @@
   font-size: 0.85rem;
 }
 
-.filter-panel__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
 .filter-panel__group {
   border-top: 1px solid var(--border);
 }

@@ -58,6 +58,14 @@ export function isYearRangeInverted({ from, to }: Pick<Filters, 'from' | 'to'>):
   return from !== null && to !== null && from > to
 }
 
+/** Says what the years are limited to, if anything. */
+export function describeYears({ from, to }: Pick<Filters, 'from' | 'to'>): string {
+  if (from === null && to === null) return 'Any'
+  if (to === null) return `From ${from}`
+  if (from === null) return `Until ${to}`
+  return from === to ? String(from) : `${from} to ${to}`
+}
+
 /** Adds `value` to `list` if absent, removes it if present. */
 export function toggle<T>(list: readonly T[], value: T): T[] {
   return list.includes(value) ? list.filter((item) => item !== value) : [...list, value]

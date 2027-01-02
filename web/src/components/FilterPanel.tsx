@@ -1,13 +1,15 @@
-import { useId, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { statusSwatch } from '../api/status'
 import { APPROVAL_STATUSES, type FilterOptions } from '../api/types'
 import {
+  describeYears,
   EMPTY_FILTERS,
   hasActiveFilters,
   isYearRangeInverted,
   toggle,
   type Filters,
 } from '../filters/filters'
+import { ActiveFilters } from './ActiveFilters'
 import './FilterPanel.css'
 
 interface FilterPanelProps {
@@ -28,13 +30,9 @@ function foldText(text: string): string {
   return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 }
 
-/** Says what the years are limited to, if anything. */
-function describeYears({ from, to }: Pick<Filters, 'from' | 'to'>): string {
-  if (from === null && to === null) return 'Any'
-  if (to === null) return `From ${from}`
-  if (from === null) return `Until ${to}`
-  return from === to ? String(from) : `${from} to ${to}`
-}
+/** The chips name what is chosen, so a closed filter only counts it. */
+const describeCount = (chosen: readonly string[], none: string) =>
+  chosen.length > 0 ? `${chosen.length} chosen` : none
 
 interface FilterGroupProps {
   title: string
@@ -63,6 +61,13 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
   const update = (patch: Partial<Filters>) => onChange({ ...filters, ...patch })
 
   const [countryText, setCountryText] = useState('')
+  const formRef = useRef<HTMLFormElement>(null)
+  function reset() {
+    setCountryText('')
+    onChange(EMPTY_FILTERS)
+    // The button goes away with the filters, so keep the keyboard's place.
+    formRef.current?.focus()
+  }
 
   const yearRange = options?.yearRange
   const yearsInverted = isYearRangeInverted(filters)
@@ -73,30 +78,17 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
   const countries = options?.countries ?? []
   const needle = foldText(countryText.trim())
   const shownCountries = countries.filter((country) => foldText(country.name).includes(needle))
-  const chosenStatuses = statuses
-    .filter((status) => filters.statuses.includes(status.value))
-    .map((status) => status.label)
-  const chosenCountries = countries
-    .filter((country) => filters.countries.includes(country.code))
-    .map((country) => country.name)
 
   return (
-    <form className="filter-panel" role="search" onSubmit={(event) => event.preventDefault()}>
+    <form
+      ref={formRef}
+      className="filter-panel"
+      role="search"
+      tabIndex={-1}
+      onSubmit={(event) => event.preventDefault()}
+    >
       <div className="filter-panel__field">
-        <div className="filter-panel__head">
-          <label htmlFor={`${id}-q`}>Search</label>
-          <button
-            type="button"
-            className="link-button"
-            disabled={!hasActiveFilters(filters)}
-            onClick={() => {
-              setCountryText('')
-              onChange(EMPTY_FILTERS)
-            }}
-          >
-            Reset filters
-          </button>
-        </div>
+        <label htmlFor={`${id}-q`}>Search</label>
         <input
           id={`${id}-q`}
           type="search"
@@ -151,7 +143,7 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
         )}
 
         {statuses.length > 0 && (
-          <FilterGroup title="Approval status" value={chosenStatuses.join(', ') || 'Any'}>
+          <FilterGroup title="Approval status" value={describeCount(filters.statuses, 'Any')}>
             <ul className="filter-panel__options">
               {statuses.map((status) => (
                 <li key={status.value}>
@@ -181,7 +173,7 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
         {countries.length > 0 && (
           <FilterGroup
             title="Country"
-            value={chosenCountries.join(', ') || `All ${countries.length}`}
+            value={describeCount(filters.countries, `All ${countries.length}`)}
           >
             <input
               type="search"
@@ -219,6 +211,18 @@ export function FilterPanel({ filters, onChange, options, optionsError = false }
           </FilterGroup>
         )}
       </div>
+
+      {hasActiveFilters(filters) && (
+        <ActiveFilters
+          filters={filters}
+          onChange={(next) => {
+            onChange(next)
+            if (!hasActiveFilters(next)) formRef.current?.focus()
+          }}
+          onReset={reset}
+          countries={countries}
+        />
+      )}
     </form>
   )
 }

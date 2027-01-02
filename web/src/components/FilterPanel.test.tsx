@@ -110,8 +110,8 @@ describe('FilterPanel', () => {
 
   it('says what is chosen while the filters are closed', () => {
     renderPanel({ ...EMPTY_FILTERS, from: 1900, countries: ['FR', 'PT'] })
-    expect(screen.getByText('From 1900')).toBeVisible()
-    expect(screen.getByText('France, Portugal')).toBeVisible()
+    expect(screen.getAllByText('From 1900')[0]).toBeVisible()
+    expect(screen.getByText('2 chosen')).toBeVisible()
     expect(screen.getByText('Any')).toBeVisible()
   })
 
@@ -127,7 +127,29 @@ describe('FilterPanel', () => {
 
     await user.click(screen.getByRole('button', { name: 'Reset filters' }))
     expect(lastCall(onChange)).toEqual(EMPTY_FILTERS)
-    expect(screen.getByRole('button', { name: 'Reset filters' })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Reset filters' })).not.toBeInTheDocument()
+    expect(screen.getByRole('search')).toHaveFocus()
+  })
+
+  it('removes one filter at a time, keeping the keyboard in the list', async () => {
+    const { onChange, user } = renderPanel({
+      ...EMPTY_FILTERS,
+      from: 1900,
+      to: 1950,
+      countries: ['FR'],
+      statuses: ['bishop'],
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Remove 1900 to 1950' }))
+    expect(lastCall(onChange)).toMatchObject({ from: null, to: null, countries: ['FR'] })
+    expect(screen.getByRole('button', { name: 'Remove Approved by local bishop' })).toHaveFocus()
+
+    await user.keyboard('{Enter}')
+    expect(lastCall(onChange)).toEqual({ ...EMPTY_FILTERS, countries: ['FR'] })
+
+    await user.keyboard('{Enter}')
+    expect(lastCall(onChange)).toEqual(EMPTY_FILTERS)
+    expect(screen.getByRole('search')).toHaveFocus()
   })
 
   it('explains when filter options failed to load', () => {
