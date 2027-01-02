@@ -70,22 +70,30 @@ export function SiteList({ features, selectedSlug, onSelect }: SiteListProps) {
 interface ResultsListProps extends SiteListProps {
   /** Query string of a link to these results, from `buildSearch`. */
   shareSearch: string
+  /** Stands in for the count while there is nothing to count yet. */
+  placeholder?: string
 }
 
 /**
  * The matching sites as a plain list: a keyboard- and screen-reader-friendly
  * way to reach every site the map shows. Memoized because it can be long.
  */
-export const ResultsList = memo(function ResultsList({ shareSearch, ...props }: ResultsListProps) {
+export const ResultsList = memo(function ResultsList({
+  shareSearch,
+  placeholder,
+  ...props
+}: ResultsListProps) {
   const headingId = useId()
   const count = props.features.length
   return (
     <section className="results-list" aria-labelledby={headingId}>
       <div className="results-list__head">
         <h2 id={headingId}>
-          {count.toLocaleString('en')} {count === 1 ? 'site' : 'sites'}
+          {placeholder ?? `${count.toLocaleString('en')} ${count === 1 ? 'site' : 'sites'}`}
         </h2>
-        <CopyLinkButton search={shareSearch}>Copy link to this view</CopyLinkButton>
+        {!placeholder && (
+          <CopyLinkButton search={shareSearch}>Copy link to this view</CopyLinkButton>
+        )}
       </div>
       {count > 0 && <SiteList {...props} />}
     </section>

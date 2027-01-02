@@ -16,6 +16,7 @@ import { ThemeSwitch } from './components/ThemeSwitch'
 import { Timeline } from './components/Timeline'
 import {
   EMPTY_FILTERS,
+  hasActiveFilters,
   isWithinYears,
   isYearRangeInverted,
   toApparitionQuery,
@@ -179,6 +180,9 @@ function App() {
           selectedSlug={selectedSlug}
           onSelect={selectFromList}
           shareSearch={buildSearch({ filters, site: null, view })}
+          placeholder={
+            apparitions.data ? undefined : apparitions.isError ? 'Sites not loaded' : 'Loading sites…'
+          }
         />
         <Credits />
       </aside>
@@ -195,7 +199,7 @@ function App() {
               onSelectGroup={openGroup}
               onNearChange={setNear}
             />
-            <MapLegend density={dense && !near} />
+            {apparitions.data && <MapLegend density={dense && !near} />}
             {selectedSlug ? (
               <DetailPanel
                 slug={selectedSlug}
@@ -224,6 +228,7 @@ function App() {
             resultCount={apparitions.data && features.length}
             apiUrl={API_URL}
             onRetry={() => void apparitions.refetch()}
+            onReset={hasActiveFilters(filters) ? () => changeFilters(EMPTY_FILTERS) : undefined}
           />
         </div>
         <Timeline

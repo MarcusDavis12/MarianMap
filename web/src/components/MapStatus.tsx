@@ -8,6 +8,8 @@ interface MapStatusProps {
   resultCount: number | undefined
   apiUrl: string
   onRetry: () => void
+  /** Clears the filters; undefined when there are none to clear. */
+  onReset?: () => void
 }
 
 function describeError(error: Error, apiUrl: string): string {
@@ -25,6 +27,7 @@ export function MapStatus({
   resultCount,
   apiUrl,
   onRetry,
+  onReset,
 }: MapStatusProps) {
   if (error) {
     return (
@@ -47,8 +50,13 @@ export function MapStatus({
 
   if (resultCount === 0) {
     return (
-      <div className="map-status" role="status">
-        No sites match these filters.
+      <div className="map-status map-status--empty" role="status">
+        <p>{onReset ? 'No sites match these filters.' : 'There are no sites to show.'}</p>
+        {onReset && (
+          <button type="button" className="link-button" onClick={onReset}>
+            Show all sites
+          </button>
+        )}
       </div>
     )
   }

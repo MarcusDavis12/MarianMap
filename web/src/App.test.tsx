@@ -183,6 +183,17 @@ describe('App', () => {
     expect(await navigator.clipboard.readText()).toBe(`${window.location.origin}/?site=knock-1879`)
   })
 
+  it('offers a way back when no site matches', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/?q=nowhere+at+all')
+    renderWithProviders(<App />)
+    expect(screen.getByRole('region', { name: 'Loading sites…' })).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Show all sites' }))
+    expect(await screen.findByRole('region', { name: '9 sites' })).toBeInTheDocument()
+    expect(window.location.search).toBe('')
+  })
+
   it('opens a site from the results list', async () => {
     const user = userEvent.setup()
     renderWithProviders(<App />)
