@@ -246,7 +246,7 @@ The project was inspired by National Geographic's map of 500 years of Marian app
 
 ## Author
 
-Marcus Davis. Built as a software engineering capstone project.
+Marcus Davis Jr.
 
 ## License
 
