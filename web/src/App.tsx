@@ -197,7 +197,12 @@ function App() {
             />
             <MapLegend density={dense && !near} />
             {selectedSlug ? (
-              <DetailPanel slug={selectedSlug} onClose={closeDetails} />
+              <DetailPanel
+                slug={selectedSlug}
+                onClose={closeDetails}
+                sites={features}
+                onSelect={setSelectedSlug}
+              />
             ) : (
               group.length > 0 && (
                 <SitePicker features={group} onSelect={setSelectedSlug} onClose={closeGroup} />

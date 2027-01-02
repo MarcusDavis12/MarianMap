@@ -71,6 +71,28 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: '2 sites at this spot' })).not.toBeInTheDocument()
   })
 
+  it('steps out to the nearest sites and back, keeping the keyboard on the button', async () => {
+    const user = userEvent.setup()
+    window.history.replaceState(null, '', '/?site=lourdes-1858')
+    renderWithProviders(<App />)
+
+    const next = await screen.findByRole('button', { name: /^Next nearest: / })
+    const title = next.getAttribute('aria-label')!.replace('Next nearest: ', '')
+    await user.click(next)
+    expect(await screen.findByRole('heading', { name: title })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: 'Nearby sites' })).toHaveTextContent(
+      /km from Lourdes/,
+    )
+    expect(screen.getByRole('button', { name: /^Next nearest/ })).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Previous: Our Lady of Lourdes' }))
+    expect(await screen.findByRole('heading', { name: 'Our Lady of Lourdes' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    )
+  })
+
   it('debounces search before querying the API', async () => {
     const user = userEvent.setup()
     const client = spyClient()

@@ -1,0 +1,55 @@
+/* Above the title, so the buttons stay put while the text below changes. */
+.nearby-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.35rem;
+  margin: -0.75rem 2.25rem 0.6rem -0.5rem;
+}
+
+.nearby-nav button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.8rem;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nearby-nav button:hover {
+  background: var(--accent-soft);
+}
+
+.nearby-nav button[aria-disabled="true"] {
+  background: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+.nearby-nav__arrow {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateX(15%) rotate(45deg);
+}
+
+.nearby-nav__arrow--next {
+  transform: translateX(-15%) rotate(-135deg);
+}
+
+.nearby-nav__distance {
+  /* A line of its own, level with the title. */
+  flex: 0 0 100%;
+  padding-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}

@@ -2,21 +2,25 @@ import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import { ApiError } from '../api/client'
 import { useApparition } from '../api/queries'
 import { statusSwatch } from '../api/status'
-import type { ApparitionDetail } from '../api/types'
+import type { ApparitionDetail, ApparitionFeature } from '../api/types'
 import { EMPTY_FILTERS } from '../filters/filters'
 import { formatLocation, formatYears } from '../format'
 import { useEscapeKey } from '../hooks/useEscapeKey'
 import { buildSearch } from '../url/urlState'
 import { CopyLinkButton } from './CopyLinkButton'
+import { NearbyNav } from './NearbyNav'
 import './DetailPanel.css'
 
 interface DetailPanelProps {
   slug: string
   onClose: () => void
+  /** The sites on the map, to step through by distance. */
+  sites?: ApparitionFeature[]
+  onSelect?: (slug: string) => void
 }
 
 /** Side drawer showing one apparition. Fetches its details by slug. */
-export function DetailPanel({ slug, onClose }: DetailPanelProps) {
+export function DetailPanel({ slug, onClose, sites, onSelect }: DetailPanelProps) {
   const headingId = useId()
   const { data, error, isPending, refetch } = useApparition(slug)
 
@@ -28,6 +32,8 @@ export function DetailPanel({ slug, onClose }: DetailPanelProps) {
         <span aria-hidden="true">×</span>
         <span className="visually-hidden">Close details</span>
       </button>
+
+      {sites && onSelect && <NearbyNav slug={slug} sites={sites} onSelect={onSelect} />}
 
       {isPending ? (
         <p id={headingId} className="detail-panel__message" role="status">
@@ -62,8 +68,10 @@ function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   // Move focus into the drawer when a new site opens, so keyboard and screen
-  // reader users land on its title.
+  // reader users land on its title. Not while they step through nearby sites,
+  // where the next press needs the same button.
   useEffect(() => {
+    if (document.activeElement?.closest('.nearby-nav')) return
     headingRef.current?.focus()
   }, [apparition.slug])
 
