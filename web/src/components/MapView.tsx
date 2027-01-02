@@ -12,6 +12,8 @@ import Map, {
   type MapStyleDataEvent,
 } from 'react-map-gl/maplibre'
 import type { ApparitionCollection } from '../api/types'
+import { useColorScheme } from '../hooks/useColorScheme'
+import { paintBaseMap } from '../map/baseMap'
 import { provideRings, ringClusterProperties } from '../map/rings'
 import { MapHoverCard, type HoveredFeature } from './MapHoverCard'
 import {
@@ -42,12 +44,6 @@ const maplibre = import('maplibre-gl').then((lib) => {
 
 /** Free OpenStreetMap-based vector style; no API key required. */
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
-
-/** Tints of the base style's own layers, so land and sea fit the app's palette. */
-const BASE_COLORS = [
-  ['background', 'background-color', '#f4f6f8'],
-  ['water', 'fill-color', '#c9d9ea'],
-] as const
 
 /** Matches the layout breakpoint in App.css. */
 const NARROW_SCREEN_PX = 768
@@ -87,6 +83,12 @@ export function MapView({
   const [hovered, setHovered] = useState<HoveredFeature & { mapWidth: number }>()
   const [firstLabel, setFirstLabel] = useState<string>()
   const [loaded, setLoaded] = useState(false)
+  const scheme = useColorScheme()
+  // The first paint is made as the style arrives; this follows later changes.
+  useEffect(() => {
+    const map = mapRef.current?.getMap()
+    if (firstLabel && map) paintBaseMap(map, scheme)
+  }, [firstLabel, scheme])
 
   const selected = useMemo<ApparitionCollection>(
     () => ({
@@ -189,21 +191,12 @@ export function MapView({
     )
   }
 
-  function prepareStyle(event: MapStyleDataEvent) {
-    const map = event.target
+  function prepareStyle({ target: map }: MapStyleDataEvent) {
     provideRings(map)
-    tintBaseMap(event)
+    paintBaseMap(map, scheme)
     // Not left to the load event, which waits for every tile to arrive.
     if (!firstLabel) {
       setFirstLabel(map.getLayersOrder().find((id) => map.getLayer(id)?.type === 'symbol'))
-    }
-  }
-
-  function tintBaseMap({ target: map }: MapStyleDataEvent) {
-    for (const [layer, property, color] of BASE_COLORS) {
-      if (map.getLayer(layer) && map.getPaintProperty(layer, property) !== color) {
-        map.setPaintProperty(layer, property, color)
-      }
     }
   }
 
