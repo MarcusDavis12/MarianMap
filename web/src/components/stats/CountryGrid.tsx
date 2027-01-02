@@ -1,5 +1,6 @@
 import { useId, type CSSProperties } from 'react'
 import type { CountryPeriods, Period } from '../../stats/insights'
+import { useColorScheme } from '../../theme'
 import { number } from './format'
 
 interface CountryGridProps {
@@ -7,12 +8,13 @@ interface CountryGridProps {
   onSelect: (countryCode: string, period: Period) => void
 }
 
-/** Share of full colour above which a cell needs light-on-dark text. */
-const STRONG = 0.7
+/** Share of full colour above which a cell's text reads better in the contrast colour. */
+const STRONG = { light: 0.7, dark: 0.6 } as const
 
 /** Countries against periods, shaded by count. A cell opens its sites on the map. */
 export function CountryGrid({ grid: { periods, rows, most }, onSelect }: CountryGridProps) {
   const headingId = useId()
+  const strong = STRONG[useColorScheme()]
   // A square-root scale, so one huge cell does not flatten all the others.
   const shade = (count: number) => 0.1 + 0.9 * Math.sqrt(count / most)
   return (
@@ -53,7 +55,7 @@ export function CountryGrid({ grid: { periods, rows, most }, onSelect }: Country
                           <button
                             type="button"
                             style={style}
-                            data-strong={shade(count) > STRONG}
+                            data-strong={shade(count) > strong}
                             title={`${country}, ${period.label}: ${number(count)}`}
                             aria-label={`${country}, ${period.label}: ${number(count)}. See on the map`}
                             onClick={() => onSelect(countryCode, period)}
@@ -61,7 +63,7 @@ export function CountryGrid({ grid: { periods, rows, most }, onSelect }: Country
                             {count}
                           </button>
                         ) : (
-                          <span style={style} data-strong={shade(count) > STRONG}>
+                          <span style={style} data-strong={shade(count) > strong}>
                             {count}
                           </span>
                         ))}
