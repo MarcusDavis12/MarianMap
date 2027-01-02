@@ -5,10 +5,10 @@ import { statusSwatch } from '../api/status'
 import type { ApparitionDetail, ApparitionFeature } from '../api/types'
 import { EMPTY_FILTERS } from '../filters/filters'
 import { formatLocation, formatYears } from '../format'
-import { useEscapeKey } from '../hooks/useEscapeKey'
 import { buildSearch } from '../url/urlState'
 import { CopyLinkButton } from './CopyLinkButton'
 import { NearbyNav } from './NearbyNav'
+import { Sheet } from './Sheet'
 import './DetailPanel.css'
 
 interface DetailPanelProps {
@@ -24,15 +24,8 @@ export function DetailPanel({ slug, onClose, sites, onSelect }: DetailPanelProps
   const headingId = useId()
   const { data, error, isPending, refetch } = useApparition(slug)
 
-  useEscapeKey(onClose)
-
   return (
-    <aside className="detail-panel" aria-labelledby={headingId}>
-      <button type="button" className="detail-panel__close" onClick={onClose}>
-        <span aria-hidden="true">×</span>
-        <span className="visually-hidden">Close details</span>
-      </button>
-
+    <Sheet labelledBy={headingId} closeLabel="Close details" onClose={onClose}>
       {sites && onSelect && <NearbyNav slug={slug} sites={sites} onSelect={onSelect} />}
 
       {isPending ? (
@@ -55,7 +48,7 @@ export function DetailPanel({ slug, onClose, sites, onSelect }: DetailPanelProps
       ) : (
         <ApparitionDetails apparition={data} headingId={headingId} />
       )}
-    </aside>
+    </Sheet>
   )
 }
 

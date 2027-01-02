@@ -15,6 +15,7 @@ import type { ApparitionCollection } from '../api/types'
 import { useColorScheme } from '../theme'
 import { paintBaseMap } from '../map/baseMap'
 import { provideRings, ringClusterProperties } from '../map/rings'
+import { SHEET_HALF } from './sheetHeights'
 import './MapView.css'
 import { MapHoverCard, type HoveredFeature } from './MapHoverCard'
 import {
@@ -51,8 +52,6 @@ const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron'
 const NARROW_SCREEN_PX = 768
 /** Width the details panel takes on the right of a wide map, with its margins. */
 const PANEL_WIDTH_PX = 408
-/** Share of a narrow map that the details sheet can cover, from the bottom. */
-const SHEET_SHARE = 0.7
 
 const INITIAL_VIEW = { longitude: 10, latitude: 25, zoom: 1.4 }
 const FOCUS_ZOOM = 5
@@ -139,7 +138,7 @@ export function MapView({
     const { clientWidth: width, clientHeight: height } = map.getContainer()
     const narrow = window.innerWidth <= NARROW_SCREEN_PX
     const offset: [number, number] = narrow
-      ? [0, (-height * SHEET_SHARE) / 2]
+      ? [0, (-height * SHEET_HALF) / 2]
       : [-PANEL_WIDTH_PX / 2, 0]
 
     const opening = openedWith.current === selectedSlug
@@ -150,7 +149,7 @@ export function MapView({
       return
     }
     const { x, y } = map.project([longitude, latitude])
-    if (narrow ? y > height * (1 - SHEET_SHARE) : x > width - PANEL_WIDTH_PX) {
+    if (narrow ? y > height * (1 - SHEET_HALF) : x > width - PANEL_WIDTH_PX) {
       map.easeTo({ center: [longitude, latitude], offset })
     }
   }, [data, selectedSlug, loaded])
