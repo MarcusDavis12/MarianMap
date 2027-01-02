@@ -35,3 +35,8 @@
 [data-theme="dark"] .map-layer :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
   filter: invert(1);
 }
+
+/* Inside the edge, as the map's own frame would cut it off. */
+.map-layer .maplibregl-canvas:focus-visible {
+  outline-offset: -3px;
+}
