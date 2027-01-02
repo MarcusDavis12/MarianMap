@@ -217,6 +217,7 @@ function App() {
             <StatsView
               features={features}
               everything={everything.data?.features}
+              loadingEverything={everything.isPending}
               filters={filters}
               onExplore={explore}
             />

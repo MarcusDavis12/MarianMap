@@ -10,6 +10,7 @@ interface StatsViewProps {
   features: ApparitionFeature[]
   /** Every site in the dataset; undefined until loaded. */
   everything: ApparitionFeature[] | undefined
+  loadingEverything?: boolean
   filters: Filters
   /** Applies filters and shows their sites on the map. */
   onExplore: (filters: Filters) => void
@@ -21,6 +22,7 @@ const NO_FEATURES: ApparitionFeature[] = []
 export function StatsView({
   features,
   everything = NO_FEATURES,
+  loadingEverything = false,
   filters,
   onExplore,
 }: StatsViewProps) {
@@ -43,6 +45,11 @@ export function StatsView({
             Skip to the numbers for your filters
           </button>
         </header>
+        {loadingEverything && (
+          <p className="stats__intro" role="status">
+            Loading what the records show…
+          </p>
+        )}
         <Findings sites={allSites} onExplore={onExplore} />
         <div ref={explorer}>
           <Explorer sites={sites} filters={filters} onExplore={onExplore} />
