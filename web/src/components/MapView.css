@@ -1,0 +1,39 @@
+/* MapLibre's own controls are always white; these follow the theme. */
+.map-layer .maplibregl-ctrl-group {
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.map-layer .maplibregl-ctrl-group:not(:empty) {
+  box-shadow: var(--shadow);
+}
+
+.map-layer .maplibregl-ctrl-group button + button {
+  border-top-color: var(--border);
+}
+
+.map-layer .maplibregl-ctrl-group button:not(:disabled):hover {
+  background-color: var(--accent-soft);
+}
+
+.map-layer .maplibregl-ctrl-group button:focus-visible {
+  box-shadow: none;
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
+.map-layer .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.map-layer .maplibregl-ctrl-attrib a {
+  color: var(--text);
+}
+
+/* Their icons are black pictures, so only a filter can lighten them. */
+@media (prefers-color-scheme: dark) {
+  .map-layer :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
+    filter: invert(1);
+  }
+}

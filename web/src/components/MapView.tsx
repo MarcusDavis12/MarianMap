@@ -15,6 +15,7 @@ import type { ApparitionCollection } from '../api/types'
 import { useColorScheme } from '../hooks/useColorScheme'
 import { paintBaseMap } from '../map/baseMap'
 import { provideRings, ringClusterProperties } from '../map/rings'
+import './MapView.css'
 import { MapHoverCard, type HoveredFeature } from './MapHoverCard'
 import {
   CLUSTER_LAYER_ID,
