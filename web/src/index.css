@@ -168,8 +168,8 @@ input[aria-invalid="true"] {
 .swatch {
   display: inline-block;
   flex: none;
-  width: 0.8rem;
-  height: 0.8rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border: 2px solid light-dark(#fff, transparent);
   border-radius: 50%;
   background-clip: padding-box;
