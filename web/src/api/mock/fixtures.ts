@@ -8,7 +8,13 @@ import type { ApparitionDetail } from '../types'
 const MIRACLE_HUNTER_INDEX = 'https://miraclehunter.com/marian_apparitions/index.html'
 
 /** A fixture site; unlike real data, every fixture is geocoded. */
-export type FixtureApparition = ApparitionDetail & { lat: number; lon: number }
+export type FixtureApparition = ApparitionDetail & {
+  lat: number
+  lon: number
+  /** Only the list has these; the API reads them from the date text. */
+  startMonth?: number
+  startDay?: number
+}
 
 export const FIXTURE_APPARITIONS: FixtureApparition[] = [
   {
@@ -17,6 +23,8 @@ export const FIXTURE_APPARITIONS: FixtureApparition[] = [
     startYear: 1531,
     endYear: null,
     dateText: 'December 9–12, 1531',
+    startMonth: 12,
+    startDay: 9,
     place: 'Tepeyac, Mexico City',
     region: 'Mexico City',
     country: 'Mexico',
@@ -57,6 +65,8 @@ export const FIXTURE_APPARITIONS: FixtureApparition[] = [
     startYear: 1858,
     endYear: null,
     dateText: 'February 11 - July 16, 1858',
+    startMonth: 2,
+    startDay: 11,
     place: 'Lourdes',
     region: 'Hautes-Pyrénées',
     country: 'France',
@@ -78,6 +88,7 @@ export const FIXTURE_APPARITIONS: FixtureApparition[] = [
     startYear: 1859,
     endYear: null,
     dateText: 'October 1859',
+    startMonth: 10,
     place: 'Champion',
     region: 'Wisconsin',
     country: 'United States',
@@ -98,6 +109,8 @@ export const FIXTURE_APPARITIONS: FixtureApparition[] = [
     startYear: 1879,
     endYear: null,
     dateText: 'August 21, 1879',
+    startMonth: 8,
+    startDay: 21,
     place: 'Knock',
     region: 'County Mayo',
     country: 'Ireland',
@@ -118,6 +131,8 @@ export const FIXTURE_APPARITIONS: FixtureApparition[] = [
     startYear: 1917,
     endYear: null,
     dateText: 'May 13 - October 13, 1917',
+    startMonth: 5,
+    startDay: 13,
     place: 'Fátima',
     region: 'Santarém',
     country: 'Portugal',

@@ -90,7 +90,7 @@ func (q *Queries) GetApparitionBySlug(ctx context.Context, slug string) (GetAppa
 
 const listApparitions = `-- name: ListApparitions :many
 SELECT
-    slug, title, start_year, end_year, place, country, country_code, approval_status,
+    slug, title, start_year, end_year, date_text, place, country, country_code, approval_status,
     lon::float8 AS lon,
     lat::float8 AS lat,
     coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate
@@ -131,6 +131,7 @@ type ListApparitionsRow struct {
 	Title          string
 	StartYear      int32
 	EndYear        *int32
+	DateText       *string
 	Place          string
 	Country        string
 	CountryCode    *string
@@ -172,6 +173,7 @@ func (q *Queries) ListApparitions(ctx context.Context, arg ListApparitionsParams
 			&i.Title,
 			&i.StartYear,
 			&i.EndYear,
+			&i.DateText,
 			&i.Place,
 			&i.Country,
 			&i.CountryCode,

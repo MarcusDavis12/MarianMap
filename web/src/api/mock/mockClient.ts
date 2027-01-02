@@ -44,6 +44,8 @@ function toFeature(site: FixtureApparition): ApparitionFeature {
       title: site.title,
       startYear: site.startYear,
       endYear: site.endYear,
+      startMonth: site.startMonth ?? null,
+      startDay: site.startDay ?? null,
       place: site.place,
       country: site.country,
       countryCode: site.countryCode,

@@ -19,6 +19,10 @@ export interface ApparitionProperties {
   title: string
   startYear: number
   endYear: number | null
+  /** 1–12. Null, or absent from an older API, when the month is unknown. */
+  startMonth?: number | null
+  /** Never set without `startMonth`. */
+  startDay?: number | null
   place: string
   country: string
   countryCode: string | null

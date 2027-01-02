@@ -165,7 +165,8 @@ func TestHealthzReportsDatabase(t *testing.T) {
 func TestListApparitions(t *testing.T) {
 	store := &fakeStore{list: []db.ListApparitionsRow{{
 		Slug: "lourdes-1858", Title: "Our Lady of Lourdes", StartYear: 1858,
-		Place: "Lourdes", Country: "France", CountryCode: ptr("FR"),
+		DateText: ptr("Feb 11, 1858 - July 16, 1858"),
+		Place:    "Lourdes", Country: "France", CountryCode: ptr("FR"),
 		ApprovalStatus: "vatican", Lon: -0.0458, Lat: 43.0947, Approximate: true,
 	}}}
 	rec := get(t, newTestRouter(store), "/api/apparitions?country=fr&status=vatican&q=+lourdes+")
@@ -184,9 +185,9 @@ func TestListApparitions(t *testing.T) {
 	    "geometry": {"type": "Point", "coordinates": [-0.0458, 43.0947]},
 	    "properties": {
 	      "slug": "lourdes-1858", "title": "Our Lady of Lourdes",
-	      "startYear": 1858, "endYear": null, "place": "Lourdes",
-	      "country": "France", "countryCode": "FR", "approvalStatus": "vatican",
-	      "approximate": true
+	      "startYear": 1858, "endYear": null, "startMonth": 2, "startDay": 11,
+	      "place": "Lourdes", "country": "France", "countryCode": "FR",
+	      "approvalStatus": "vatican", "approximate": true
 	    }
 	  }]
 	}`), &want)

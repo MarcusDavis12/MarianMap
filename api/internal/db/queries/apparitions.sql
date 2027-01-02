@@ -61,7 +61,7 @@ WHERE slug = sqlc.arg(slug);
 --   statuses:   normalized approval_status values
 --   q:          case-insensitive substring of title, place, region or country
 SELECT
-    slug, title, start_year, end_year, place, country, country_code, approval_status,
+    slug, title, start_year, end_year, date_text, place, country, country_code, approval_status,
     lon::float8 AS lon,
     lat::float8 AS lat,
     coalesce(geocode_query IN (country, region || ', ' || country), false)::bool AS approximate

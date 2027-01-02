@@ -62,7 +62,7 @@ Query params (all optional, combinable):
 
 Validation: a malformed value gets `400`. `bbox` needs four numbers with longitudes in [-180, 180], latitudes in [-90, 90] and min ≤ max (boxes crossing the antimeridian are not supported). `from`/`to` are whole years in [1, 9999] with `from` ≤ `to`. `country` is a two-letter code, case-insensitive. `status` must be one of the values above. `q` is trimmed and at most 100 characters; a blank `q` is ignored. Single-valued parameters (`bbox`, `from`, `to`, `q`) may appear once. Unknown parameters are ignored.
 
-Only rows with a non-null `location` are returned, ordered by `startYear` then `title`. `features` is always an array (`[]` when nothing matches). `approximate` is true when only the region or country could be geocoded, so the point does not mark the actual place. Response: a GeoJSON FeatureCollection.
+Only rows with a non-null `location` are returned, ordered by `startYear` then `title`. `features` is always an array (`[]` when nothing matches). `approximate` is true when only the region or country could be geocoded, so the point does not mark the actual place. `startMonth` (1–12) and `startDay` are read from `date_text`; each is null when the source does not give it, and `startDay` is never set without `startMonth`. Response: a GeoJSON FeatureCollection.
 
 ```json
 {
@@ -77,6 +77,8 @@ Only rows with a non-null `location` are returned, ordered by `startYear` then `
         "title": "Our Lady of Lourdes",
         "startYear": 1858,
         "endYear": null,
+        "startMonth": 2,
+        "startDay": 11,
         "place": "Lourdes",
         "country": "France",
         "countryCode": "FR",

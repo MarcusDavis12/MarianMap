@@ -33,6 +33,8 @@ type featureProperties struct {
 	Title          string  `json:"title"`
 	StartYear      int32   `json:"startYear"`
 	EndYear        *int32  `json:"endYear"`
+	StartMonth     *int32  `json:"startMonth"`
+	StartDay       *int32  `json:"startDay"`
 	Place          string  `json:"place"`
 	Country        string  `json:"country"`
 	CountryCode    *string `json:"countryCode"`
@@ -88,6 +90,7 @@ func (s *server) handleListApparitions(w http.ResponseWriter, r *http.Request) {
 }
 
 func toFeature(row db.ListApparitionsRow) feature {
+	startMonth, startDay := startMonthDay(row.DateText)
 	return feature{
 		Type: "Feature",
 		ID:   row.Slug,
@@ -100,6 +103,8 @@ func toFeature(row db.ListApparitionsRow) feature {
 			Title:          row.Title,
 			StartYear:      row.StartYear,
 			EndYear:        row.EndYear,
+			StartMonth:     startMonth,
+			StartDay:       startDay,
 			Place:          row.Place,
 			Country:        row.Country,
 			CountryCode:    row.CountryCode,
