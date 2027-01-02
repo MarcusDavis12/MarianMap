@@ -28,7 +28,7 @@ export interface Stats {
   countries: CountryCount[]
 }
 
-function tally<K>(keys: K[]): Map<K, number> {
+export function tally<K>(keys: K[]): Map<K, number> {
   const counts = new Map<K, number>()
   for (const key of keys) counts.set(key, (counts.get(key) ?? 0) + 1)
   return counts
