@@ -53,7 +53,7 @@ export function densitySites(features: ApparitionFeature[]): ApparitionFeature[]
 
 /** Zooms over which the density gives way to the rings. */
 const RINGS_FROM = 2.6
-const RINGS_FULL = 2.9
+export const RINGS_FULL = 2.9
 const DENSITY_GONE = 4.2
 
 /**

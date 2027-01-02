@@ -23,6 +23,7 @@ import {
   DENSITY_SOURCE_ID,
   MAX_ZOOM,
   POINT_LAYER_ID,
+  RINGS_FULL,
   SELECTED_SOURCE_ID,
   SOURCE_ID,
   clusterLayer,
@@ -69,6 +70,8 @@ interface MapViewProps {
   /** Moves the map to fit its sites each time this rises; 0 asks for nothing. */
   fitRequest?: number
   onSelect: (slug: string) => void
+  /** Says whether the map is near enough for the rings to replace the density. */
+  onNearChange?: (near: boolean) => void
   /** Called with the sites of a cluster that zooming in cannot separate. */
   onSelectGroup: (slugs: string[]) => void
 }
@@ -78,6 +81,7 @@ export function MapView({
   selectedSlug,
   fitRequest = 0,
   onSelect,
+  onNearChange,
   onSelectGroup,
 }: MapViewProps) {
   const mapRef = useRef<MapRef>(null)
@@ -225,6 +229,7 @@ export function MapView({
       onMoveStart={() => setHovered(undefined)}
       onClick={(event) => void handleClick(event)}
       onLoad={() => setLoaded(true)}
+      onZoom={({ viewState }) => onNearChange?.(viewState.zoom >= RINGS_FULL)}
       onStyleData={prepareStyle}
       attributionControl={false}
     >

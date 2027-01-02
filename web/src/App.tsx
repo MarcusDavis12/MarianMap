@@ -42,6 +42,7 @@ function App() {
   // Sites sharing one map spot, listed until one is chosen elsewhere or closed.
   const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [near, setNear] = useState(false)
   const [view, setView] = useState<View>(initial.view)
   // Raised to have the map move to the sites on it once they have loaded.
   const [fitRequest, setFitRequest] = useState(0)
@@ -198,8 +199,9 @@ function App() {
               fitRequest={upToDate ? fitRequest : 0}
               onSelect={selectFromMap}
               onSelectGroup={openGroup}
+              onNearChange={setNear}
             />
-            <MapLegend density={dense} always={filterOptions.isError} />
+            <MapLegend density={dense && !near} />
             {selectedSlug ? (
               <DetailPanel slug={selectedSlug} onClose={closeDetails} />
             ) : (
