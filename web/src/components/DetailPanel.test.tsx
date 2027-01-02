@@ -112,6 +112,25 @@ describe('DetailPanel', () => {
     expect(screen.getByRole('button', { name: 'Retry' })).toBeInTheDocument()
   })
 
+  it('shows what the map knows of a site until the rest has loaded, or failed to', async () => {
+    const { features } = await createMockClient([lourdes]).getApparitions({})
+    let fail: (error: Error) => void = () => {}
+    const client: ApiClient = {
+      ...createMockClient(),
+      getApparition: () => new Promise((_, reject) => (fail = reject)),
+    }
+    renderWithProviders(<DetailPanel slug="lourdes-1858" sites={features} onClose={() => {}} />, client)
+
+    expect(screen.getByRole('heading', { name: 'Our Lady of Lourdes' })).toHaveFocus()
+    expect(screen.getByText('Vatican approved')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Loading site details')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+
+    fail(new ApiError('down', 0))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not load the rest of this site')
+    expect(screen.getByRole('heading', { name: 'Our Lady of Lourdes' })).toBeInTheDocument()
+  })
+
   it('closes with the close button and with Escape', async () => {
     const user = userEvent.setup()
     const { onClose } = renderPanel()

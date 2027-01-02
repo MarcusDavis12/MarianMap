@@ -6,6 +6,17 @@
   padding-right: 2rem;
 }
 
+/* Only shown when loading takes long enough to wonder about. */
+.detail-panel__message--late {
+  animation: appear 0s 0.4s both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .detail-panel__body h2 {
   margin: 0 2rem 0.5rem 0;
   font-size: 1.7rem;

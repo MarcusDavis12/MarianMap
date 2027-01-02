@@ -47,7 +47,7 @@ describe('App', () => {
     await user.click(await screen.findByRole('button', { name: 'Map point Our Lady of Knock' }))
 
     expect(await screen.findByRole('heading', { name: 'Our Lady of Knock' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Read more at The Miracle Hunter/ })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: /Read more at The Miracle Hunter/ })).toBeVisible()
 
     await user.click(screen.getByRole('button', { name: 'Close details' }))
     expect(screen.queryByRole('heading', { name: 'Our Lady of Knock' })).not.toBeInTheDocument()
