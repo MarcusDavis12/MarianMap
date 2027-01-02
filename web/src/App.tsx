@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react'
 import { API_URL, USE_MOCKS } from './api/defaultClient'
 import { useApparitions, useFilterOptions } from './api/queries'
 import type { ApparitionCollection, ApparitionFeature } from './api/types'
-import { CopyLinkButton } from './components/CopyLinkButton'
 import { Credits } from './components/Credits'
 import { DetailPanel } from './components/DetailPanel'
 import { FilterPanel } from './components/FilterPanel'
@@ -175,16 +174,11 @@ function App() {
           options={filterOptions.data}
           optionsError={filterOptions.isError}
         />
-        <CopyLinkButton
-          className="sidebar__share"
-          search={buildSearch({ filters, site: null, view })}
-        >
-          Copy link to this view
-        </CopyLinkButton>
         <ResultsList
           features={features}
           selectedSlug={selectedSlug}
           onSelect={selectFromList}
+          shareSearch={buildSearch({ filters, site: null, view })}
         />
         <Credits />
       </aside>

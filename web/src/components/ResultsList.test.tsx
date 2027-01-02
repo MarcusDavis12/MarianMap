@@ -30,7 +30,7 @@ describe('ResultsList', () => {
   it('shows a page at a time and starts over when the results change', async () => {
     const user = userEvent.setup()
     const { rerender } = render(
-      <ResultsList features={sites(150)} selectedSlug={null} onSelect={() => {}} />,
+      <ResultsList features={sites(150)} selectedSlug={null} onSelect={() => {}} shareSearch="" />,
     )
     expect(rows()).toHaveLength(100)
 
@@ -38,12 +38,12 @@ describe('ResultsList', () => {
     expect(rows()).toHaveLength(150)
     expect(screen.queryByText(/^Show/)).not.toBeInTheDocument()
 
-    rerender(<ResultsList features={sites(120)} selectedSlug={null} onSelect={() => {}} />)
+    rerender(<ResultsList features={sites(120)} selectedSlug={null} onSelect={() => {}} shareSearch="" />)
     expect(rows()).toHaveLength(100)
   })
 
   it('counts the sites and gives each one its status in words', () => {
-    render(<ResultsList features={sites(1)} selectedSlug={null} onSelect={() => {}} />)
+    render(<ResultsList features={sites(1)} selectedSlug={null} onSelect={() => {}} shareSearch="" />)
     expect(screen.getByRole('heading', { name: '1 site' })).toBeInTheDocument()
     expect(rows()[0]).toHaveAccessibleName(/1000.*Site 0.*Lourdes, France.*Vatican approved/)
   })

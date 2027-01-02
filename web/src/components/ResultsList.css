@@ -4,13 +4,22 @@
   padding-bottom: 1rem;
 }
 
-.results-list h2 {
+.results-list__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.75rem;
   position: sticky;
   top: -1rem;
   z-index: 1;
   margin: 0 -1rem;
   padding: 0.9rem 1rem 0.4rem;
   background: var(--surface);
+}
+
+.results-list h2 {
+  margin: 0;
   font-size: 1.3rem;
   line-height: 1.2;
 }
