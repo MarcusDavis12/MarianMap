@@ -54,12 +54,16 @@ const SHEET_SHARE = 0.7
 
 const INITIAL_VIEW = { longitude: 10, latitude: 25, zoom: 1.4 }
 const FOCUS_ZOOM = 5
+/** Keeps a lone site's surroundings in view when fitting the map to it. */
+const FIT_MAX_ZOOM = 7
 
 const EMPTY_COLLECTION: ApparitionCollection = { type: 'FeatureCollection', features: [] }
 
 interface MapViewProps {
   data: ApparitionCollection | undefined
   selectedSlug: string | null
+  /** Moves the map to fit its sites each time this rises; 0 asks for nothing. */
+  fitRequest?: number
   onSelect: (slug: string) => void
   /** Called with the sites of a cluster that zooming in cannot separate. */
   onSelectGroup: (slugs: string[]) => void
@@ -68,6 +72,7 @@ interface MapViewProps {
 export function MapView({
   data = EMPTY_COLLECTION,
   selectedSlug,
+  fitRequest = 0,
   onSelect,
   onSelectGroup,
 }: MapViewProps) {
@@ -118,6 +123,23 @@ export function MapView({
       map.easeTo({ center: [longitude, latitude], offset })
     }
   }, [data, selectedSlug, loaded])
+
+  const fitted = useRef(0)
+  useEffect(() => {
+    const map = mapRef.current
+    if (!loaded || !map || fitRequest <= fitted.current) return
+    fitted.current = fitRequest
+    if (data.features.length === 0) return
+    const lons = data.features.map((f) => f.geometry.coordinates[0])
+    const lats = data.features.map((f) => f.geometry.coordinates[1])
+    map.fitBounds(
+      [
+        [Math.min(...lons), Math.min(...lats)],
+        [Math.max(...lons), Math.max(...lats)],
+      ],
+      { padding: 60, maxZoom: FIT_MAX_ZOOM },
+    )
+  }, [data, fitRequest, loaded])
 
   async function handleClick(event: MapLayerMouseEvent) {
     const feature = event.features?.[0]

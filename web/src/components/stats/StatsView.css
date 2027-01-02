@@ -1,0 +1,540 @@
+/* Covers the map, which stays mounted beneath to keep its position. */
+.stats {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.stats__inner {
+  max-width: 62rem;
+  margin: 0 auto;
+  padding: 1.5rem 2rem 2.5rem;
+}
+
+.stats h2 {
+  margin: 0;
+  font-size: 1.9rem;
+  line-height: 1.15;
+}
+
+.stats h3 {
+  margin: 0;
+  color: var(--heading);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.stats h4 {
+  margin: 0;
+  color: var(--heading);
+  font-size: 1rem;
+}
+
+.stats__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.stats__note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Wide tables scroll by themselves, never the page. */
+.stats__scroll {
+  overflow-x: auto;
+}
+
+.stats__block + .stats__block {
+  margin-top: 2.25rem;
+}
+
+.stats__pair > .stats__block {
+  margin-top: 0;
+}
+
+.stats__pair + .stats__block {
+  margin-top: 2.25rem;
+}
+
+/* Findings: what was found on the left, its chart on the right. */
+.findings {
+  container-type: inline-size;
+  margin-bottom: 3rem;
+}
+
+.finding {
+  display: grid;
+  gap: 1.25rem 3rem;
+  padding: 2rem 0;
+  border-top: 1px solid var(--border);
+}
+
+@container (min-width: 46rem) {
+  .finding {
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+  }
+}
+
+.finding__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  max-width: 36rem;
+}
+
+.stats .finding__text h4 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-variant-numeric: lining-nums;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.finding__chart {
+  min-width: 0;
+}
+
+.explorer {
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.explorer h3:focus {
+  outline: none;
+}
+
+.stats__intro {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.stats__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+  margin: 0 0 2rem;
+}
+
+.stats__figures dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.stats__figures dd {
+  margin: 0;
+  color: var(--heading);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.stats__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 2rem 3rem;
+  margin-top: 2.25rem;
+}
+
+.stats__chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin-bottom: 1rem;
+}
+
+.stats__chart-head strong {
+  color: var(--heading);
+}
+
+.column-chart {
+  --axis: 1.5rem;
+  position: relative;
+  height: 15rem;
+  padding: 0 0 var(--axis) 2.5rem;
+}
+
+.column-chart__tick {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--axis) + var(--at) * (100% - var(--axis)));
+  left: 0;
+  height: 0;
+  border-top: 1px solid;
+  /* The line starts after its number. */
+  border-image: linear-gradient(to right, transparent 2.5rem, var(--border) 2.5rem) 1;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 0;
+}
+
+.column-chart__columns {
+  position: relative;
+  display: flex;
+  height: 100%;
+}
+
+.column-chart__column {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.column-chart__column span {
+  width: calc(100% - 2px);
+  max-width: 24px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--accent);
+}
+
+.column-chart__column span[data-empty="true"] {
+  min-height: 0;
+}
+
+/* Columns that only give context to the ones the chart is about. */
+.column-chart__column[data-quiet="true"] span {
+  background: color-mix(in oklab, var(--accent) 35%, var(--surface));
+}
+
+.column-chart[data-dense="true"] .column-chart__column span {
+  flex: none;
+  width: 100%;
+  border-radius: 0;
+}
+
+.column-chart[data-dense="true"] .column-chart__column:not([data-quiet="true"]) {
+  z-index: 1;
+}
+
+.column-chart[data-dense="true"] .column-chart__column:not([data-quiet="true"]) span {
+  min-width: 4px;
+}
+
+.column-chart__column[data-active="true"] {
+  background: var(--accent-soft);
+}
+
+.column-chart__column small {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.stats__table {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.stats__table summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.stats__table table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats__table :is(th, td) {
+  padding: 0.25rem 1.5rem 0.25rem 0;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.stats__table th:first-child {
+  text-align: left;
+}
+
+.stats__table tbody th {
+  font-weight: 400;
+}
+
+.bar-table {
+  width: 100%;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+}
+
+.bar-table th {
+  width: 100%;
+  padding: 0.35rem 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.bar-table td {
+  padding: 0.35rem 0 0.35rem 1rem;
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  vertical-align: bottom;
+}
+
+.bar-table td:last-child {
+  color: var(--muted);
+}
+
+.bar-table__name {
+  display: block;
+  line-height: 1.4;
+}
+
+.bar-table__bar {
+  display: block;
+  min-width: 2px;
+  height: 0.5rem;
+  margin-top: 0.2rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+.bar-table__bar[data-empty="true"] {
+  min-width: 0;
+}
+
+.bar-table thead th,
+.bar-table thead td {
+  width: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bar-table thead th + th {
+  padding-left: 1rem;
+}
+
+.bar-table thead th:first-child {
+  text-align: left;
+}
+
+.bar-table .link-button {
+  font-size: inherit;
+}
+
+.unit-chart {
+  display: block;
+  width: 100%;
+}
+
+.status-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.75rem 0;
+  padding: 0;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.status-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.status-key li > span {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 2px;
+}
+
+.status-key strong {
+  color: var(--heading);
+}
+
+.multiples__row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 0.75rem;
+}
+
+.multiples__row p {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.multiples__row strong {
+  display: block;
+  color: var(--heading);
+  font-size: 0.95rem;
+}
+
+.multiples__plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 3.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.multiples__plot span {
+  flex: 1;
+  border-radius: 2px 2px 0 0;
+  background: color-mix(in oklab, var(--accent) 35%, var(--surface));
+}
+
+.multiples__plot span[data-peak="true"] {
+  background: var(--accent);
+}
+
+.multiples__axis .multiples__plot {
+  height: 1rem;
+  border: none;
+}
+
+/* The years are wider than their columns, so they hang from the left edge. */
+.multiples__axis small {
+  flex: 1;
+  width: 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.country-grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.country-grid th {
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 400;
+  text-align: center;
+}
+
+.country-grid th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  padding-right: 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* A gap where the centuries end and the decades begin. */
+.country-grid [data-kind="century"] + [data-kind="decade"] {
+  padding-left: 0.5rem;
+}
+
+.country-grid td {
+  min-width: 1.75rem;
+  height: 1.9rem;
+  padding: 0;
+}
+
+.country-grid td > * {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--accent) var(--shade), var(--surface));
+  color: var(--heading);
+}
+
+.country-grid td > [data-strong="true"] {
+  color: var(--accent-contrast);
+}
+
+.country-grid button {
+  cursor: pointer;
+}
+
+.country-grid button:hover {
+  box-shadow: 0 0 0 2px var(--heading);
+}
+
+.country-grid__scale {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.country-grid__scale span {
+  width: 6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right in oklab,
+    color-mix(in oklab, var(--accent) 20%, var(--surface)),
+    var(--accent)
+  );
+}
+
+.status-bars__row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.3rem 0;
+}
+
+.status-bars__row > div {
+  display: flex;
+  gap: 2px;
+  height: 1rem;
+}
+
+.status-bars__row > div span {
+  flex-basis: 0;
+  min-width: 2px;
+  border-radius: 2px;
+}
+
+@media (max-width: 48rem) {
+  .stats__inner {
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .stats__figures {
+    gap: 0.75rem 2rem;
+  }
+
+  .stats__figures dd {
+    font-size: 1.6rem;
+  }
+
+  .column-chart {
+    height: 12rem;
+  }
+
+  .column-chart__column small[data-major="false"] {
+    display: none;
+  }
+}

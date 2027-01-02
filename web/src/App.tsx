@@ -11,9 +11,10 @@ import { MapStatus } from './components/MapStatus'
 import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
 import { SitePicker } from './components/SitePicker'
-import { StatsView } from './components/StatsView'
+import { StatsView } from './components/stats/StatsView'
 import { Timeline } from './components/Timeline'
 import {
+  EMPTY_FILTERS,
   isWithinYears,
   isYearRangeInverted,
   toApparitionQuery,
@@ -26,6 +27,8 @@ import { useUrlSync } from './url/useUrlSync'
 import './App.css'
 
 const NO_FEATURES: ApparitionFeature[] = []
+/** The same query as an unfiltered map, so the two share one request. */
+const EVERYTHING = toApparitionQuery(EMPTY_FILTERS)
 
 /** How long filter edits (typing a search or a year) settle before they apply. */
 const FILTER_DEBOUNCE_MS = 300
@@ -38,16 +41,19 @@ function App() {
   const [groupSlugs, setGroupSlugs] = useState<string[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [view, setView] = useState<View>(initial.view)
+  // Raised to have the map move to the sites on it once they have loaded.
+  const [fitRequest, setFitRequest] = useState(0)
 
   // Years typed in the form wait for the rest of the number; years set by the
   // timeline or a link apply at once.
   const [yearsFromTimeline, setYearsFromTimeline] = useState(false)
 
   const { from, to, countries, statuses, q } = filters
-  const query = useDebouncedValue(
-    useMemo(() => toApparitionQuery({ countries, statuses, q }), [countries, statuses, q]),
-    FILTER_DEBOUNCE_MS,
+  const wantedQuery = useMemo(
+    () => toApparitionQuery({ countries, statuses, q }),
+    [countries, statuses, q],
   )
+  const query = useDebouncedValue(wantedQuery, FILTER_DEBOUNCE_MS)
 
   // The address always describes what is on screen, so it can be shared.
   const restore = useCallback((state: UrlState) => {
@@ -65,7 +71,10 @@ function App() {
   const years = yearsFromTimeline ? typedYears : settledYears
 
   const apparitions = useApparitions(query)
+  const upToDate = query === wantedQuery && apparitions.isSuccess && !apparitions.isPlaceholderData
   const filterOptions = useFilterOptions()
+  // The findings describe the whole dataset, so filters must not touch them.
+  const everything = useApparitions(EVERYTHING, { enabled: view === 'stats' })
 
   // Sites of every year feed the timeline; the map and list get the chosen ones.
   const allFeatures = apparitions.data?.features ?? NO_FEATURES
@@ -91,6 +100,14 @@ function App() {
   const changeYears = useCallback((range: YearRange) => {
     setYearsFromTimeline(true)
     setFilters((current) => ({ ...current, ...range }))
+  }, [])
+  const explore = useCallback((next: Filters) => {
+    setYearsFromTimeline(true)
+    setFilters(next)
+    setSelectedSlug(null)
+    setGroupSlugs([])
+    setFitRequest((count) => count + 1)
+    setView('map')
   }, [])
   const closeGroup = useCallback(() => setGroupSlugs([]), [])
   const selectFromMap = useCallback((slug: string) => {
@@ -174,6 +191,7 @@ function App() {
             <MapView
               data={shown}
               selectedSlug={selectedSlug}
+              fitRequest={upToDate ? fitRequest : 0}
               onSelect={selectFromMap}
               onSelectGroup={openGroup}
             />
@@ -186,7 +204,14 @@ function App() {
               )
             )}
           </div>
-          {view === 'stats' && apparitions.data && <StatsView features={features} />}
+          {view === 'stats' && apparitions.data && (
+            <StatsView
+              features={features}
+              everything={everything.data?.features}
+              filters={filters}
+              onExplore={explore}
+            />
+          )}
           <MapStatus
             isPending={apparitions.isPending}
             isFetching={apparitions.isFetching}

@@ -110,7 +110,7 @@ describe('App', () => {
 
     await user.click(screen.getByRole('button', { name: 'Stats' }))
     const stats = screen.getByRole('region', { name: 'Statistics' })
-    const row = () => within(stats).getByRole('row', { name: /Approved by local bishop/ })
+    const row = () => within(stats).getByRole('row', { name: /^Approved by local bishop/ })
     expect(row()).toHaveTextContent('444%')
 
     fireEvent.change(screen.getByRole('spinbutton', { name: 'From' }), { target: { value: '1970' } })

@@ -8,11 +8,12 @@ const queryKeys = {
   filters: ['filters'] as const,
 }
 
-export function useApparitions(query: ApparitionQuery) {
+export function useApparitions(query: ApparitionQuery, { enabled = true } = {}) {
   const api = useApiClient()
   return useQuery({
     queryKey: queryKeys.apparitions(query),
     queryFn: ({ signal }) => api.getApparitions(query, signal),
+    enabled,
     // Keep the current markers on screen while a new filter combination loads.
     placeholderData: keepPreviousData,
   })
