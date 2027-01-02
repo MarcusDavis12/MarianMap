@@ -108,9 +108,11 @@ describe('FilterPanel', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No country matches')
   })
 
-  it('names the chosen countries while the list is closed', () => {
-    renderPanel({ ...EMPTY_FILTERS, countries: ['FR', 'PT'] })
-    expect(screen.getByText('France, Portugal')).toBeInTheDocument()
+  it('says what is chosen while the filters are closed', () => {
+    renderPanel({ ...EMPTY_FILTERS, from: 1900, countries: ['FR', 'PT'] })
+    expect(screen.getByText('From 1900')).toBeVisible()
+    expect(screen.getByText('France, Portugal')).toBeVisible()
+    expect(screen.getByText('Any')).toBeVisible()
   })
 
   it('flags an inverted year range', () => {

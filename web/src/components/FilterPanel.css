@@ -4,8 +4,7 @@
   gap: 1rem;
 }
 
-.filter-panel label,
-.filter-panel legend {
+.filter-panel label {
   font-weight: 600;
   color: var(--heading);
   font-size: 0.9rem;
@@ -17,15 +16,8 @@
   gap: 0.25rem;
 }
 
-.filter-panel__group {
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-
-.filter-panel__group legend {
-  margin-bottom: 0.35rem;
-  padding: 0;
+.filter-panel__groups {
+  border-bottom: 1px solid var(--border);
 }
 
 .filter-panel__years {
@@ -74,7 +66,7 @@
 }
 
 .filter-panel__error {
-  margin-top: 0.35rem;
+  padding-bottom: 0.6rem;
   color: var(--danger);
   font-size: 0.85rem;
 }
@@ -90,34 +82,24 @@
   justify-content: space-between;
 }
 
-.filter-panel__key {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  /* Lines the swatch up with those of the statuses above. */
-  padding: 0.15rem 0 0 1.72rem;
-  color: var(--muted);
-  font-size: 0.8rem;
+.filter-panel__group {
+  border-top: 1px solid var(--border);
 }
 
-.filter-panel__countries {
-  padding: 0.6rem 0;
-  border-block: 1px solid var(--border);
-}
-
-.filter-panel__countries summary {
+.filter-panel__group summary {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
+  padding: 0.55rem 0;
   font-size: 0.9rem;
   cursor: pointer;
 }
 
-.filter-panel__countries summary::-webkit-details-marker {
+.filter-panel__group summary::-webkit-details-marker {
   display: none;
 }
 
-.filter-panel__countries summary::after {
+.filter-panel__group summary::after {
   content: "";
   flex: none;
   align-self: center;
@@ -128,7 +110,11 @@
   transform: translateY(-25%) rotate(45deg);
 }
 
-.filter-panel__countries[open] summary::after {
+.filter-panel__group [role="group"] {
+  padding-bottom: 0.75rem;
+}
+
+.filter-panel__group[open] summary::after {
   transform: translateY(25%) rotate(-135deg);
 }
 
@@ -146,6 +132,6 @@
   white-space: nowrap;
 }
 
-.filter-panel__countries input[type="search"] {
-  margin: 0.6rem 0 0.4rem;
+.filter-panel__group input[type="search"] {
+  margin-bottom: 0.4rem;
 }
