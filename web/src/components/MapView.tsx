@@ -7,7 +7,6 @@ import Map, {
   Layer,
   NavigationControl,
   Source,
-  type MapEvent,
   type MapLayerMouseEvent,
   type MapRef,
   type MapStyleDataEvent,
@@ -179,11 +178,6 @@ export function MapView({
     }
   }
 
-  function handleLoad({ target: map }: MapEvent) {
-    setFirstLabel(map.getStyle().layers.find((layer) => layer.type === 'symbol')?.id)
-    setLoaded(true)
-  }
-
   function handleHover({ features, target: map }: MapLayerMouseEvent) {
     const feature = features?.[0]
     if (!feature || feature.geometry.type !== 'Point') return setHovered(undefined)
@@ -196,8 +190,13 @@ export function MapView({
   }
 
   function prepareStyle(event: MapStyleDataEvent) {
-    provideRings(event.target)
+    const map = event.target
+    provideRings(map)
     tintBaseMap(event)
+    // Not left to the load event, which waits for every tile to arrive.
+    if (!firstLabel) {
+      setFirstLabel(map.getLayersOrder().find((id) => map.getLayer(id)?.type === 'symbol'))
+    }
   }
 
   function tintBaseMap({ target: map }: MapStyleDataEvent) {
@@ -222,7 +221,7 @@ export function MapView({
       onMouseOut={() => setHovered(undefined)}
       onMoveStart={() => setHovered(undefined)}
       onClick={(event) => void handleClick(event)}
-      onLoad={handleLoad}
+      onLoad={() => setLoaded(true)}
       onStyleData={prepareStyle}
       attributionControl={false}
     >
