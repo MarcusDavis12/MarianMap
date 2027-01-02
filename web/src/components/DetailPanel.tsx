@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, type CSSProperties } from 'react'
 import { ApiError } from '../api/client'
 import { useApparition } from '../api/queries'
 import { statusSwatch } from '../api/status'
@@ -82,44 +82,40 @@ function ApparitionDetails({ apparition, headingId }: ApparitionDetailsProps) {
         {apparition.title}
       </h2>
 
-      <dl className="detail-panel__facts">
-        <dt>Date</dt>
-        <dd>{apparition.dateText ?? formatYears(apparition.startYear, apparition.endYear)}</dd>
-
-        <dt>Location</dt>
-        <dd>
-          {formatLocation(apparition.place, apparition.region, apparition.country)}
-          {apparition.approximate && (
-            <span className="detail-panel__note">
-              Approximate location: the map shows only the region or country
-            </span>
-          )}
-        </dd>
-
-        {apparition.visionaries.length > 0 && (
-          <>
-            <dt>{apparition.visionaries.length === 1 ? 'Visionary' : 'Visionaries'}</dt>
-            <dd>
-              <ul className="detail-panel__visionaries">
-                {apparition.visionaries.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
-            </dd>
-          </>
+      <div className="detail-panel__lead">
+        <p>{apparition.dateText ?? formatYears(apparition.startYear, apparition.endYear)}</p>
+        <p>{formatLocation(apparition.place, apparition.region, apparition.country)}</p>
+        {apparition.approximate && (
+          <p className="detail-panel__note">
+            Approximate location: the map shows only the region or country
+          </p>
         )}
+      </div>
 
-        <dt>Approval status</dt>
-        <dd>
-          <span className="detail-panel__status">
-            <span className="swatch" style={{ backgroundColor: statusSwatch(apparition.approvalStatus) }} aria-hidden="true" />
-            {apparition.approvalStatusLabel}
-          </span>
-          {apparition.approvalNote && (
-            <span className="detail-panel__note">{apparition.approvalNote}</span>
-          )}
-        </dd>
-      </dl>
+      <div
+        className="detail-panel__status"
+        style={{ '--status': statusSwatch(apparition.approvalStatus) } as CSSProperties}
+      >
+        <p className="detail-panel__status-label">
+          <span className="swatch" aria-hidden="true" />
+          <span className="visually-hidden">Approval status: </span>
+          <span>{apparition.approvalStatusLabel}</span>
+        </p>
+        {apparition.approvalNote && <p>{apparition.approvalNote}</p>}
+      </div>
+
+      {apparition.visionaries.length > 0 && (
+        <dl className="detail-panel__facts">
+          <dt>{apparition.visionaries.length === 1 ? 'Visionary' : 'Visionaries'}</dt>
+          <dd>
+            <ul className="detail-panel__visionaries">
+              {apparition.visionaries.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          </dd>
+        </dl>
+      )}
 
       {apparition.summary && <p className="detail-panel__summary">{apparition.summary}</p>}
 
