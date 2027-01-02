@@ -12,7 +12,7 @@ import Map, {
   type MapStyleDataEvent,
 } from 'react-map-gl/maplibre'
 import type { ApparitionCollection } from '../api/types'
-import { useColorScheme } from '../hooks/useColorScheme'
+import { useColorScheme } from '../theme'
 import { paintBaseMap } from '../map/baseMap'
 import { provideRings, ringClusterProperties } from '../map/rings'
 import './MapView.css'

@@ -13,6 +13,7 @@ import { MapView } from './components/MapView'
 import { ResultsList } from './components/ResultsList'
 import { SitePicker } from './components/SitePicker'
 import { StatsView } from './components/stats/StatsView'
+import { ThemeSwitch } from './components/ThemeSwitch'
 import { Timeline } from './components/Timeline'
 import {
   EMPTY_FILTERS,
@@ -149,6 +150,7 @@ function App() {
             </button>
           ))}
         </nav>
+        <ThemeSwitch />
         <button
           type="button"
           className="button app-header__toggle"

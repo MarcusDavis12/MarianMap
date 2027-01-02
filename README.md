@@ -19,7 +19,7 @@ An interactive world map of Marian apparition sites. Pan and zoom across nearly 
 - A timeline with a year range slider and playback
 - A statistics view that opens with findings from the whole dataset (feast days, waves, the moving centre of reports), then counts the filtered sites by century, country, period and approval status
 - Shareable URLs for a filtered view or a single site
-- Keyboard and screen-reader support, a dark theme and a phone layout
+- Keyboard and screen-reader support, light and dark themes and a phone layout
 
 ## Tech stack
 

@@ -2,7 +2,7 @@ import type { ExpressionSpecification } from 'maplibre-gl'
 import type { LayerProps } from 'react-map-gl/maplibre'
 import { statusColor } from '../api/status'
 import { APPROVAL_STATUSES, type ApparitionFeature } from '../api/types'
-import type { ColorScheme } from '../hooks/useColorScheme'
+import type { ColorScheme } from '../theme'
 import { RING_GROUND, ringImage } from '../map/rings'
 
 export const SOURCE_ID = 'apparitions'

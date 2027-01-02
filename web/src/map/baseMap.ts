@@ -1,5 +1,5 @@
 import type { LayerSpecification, Map as MapLibreMap } from 'maplibre-gl'
-import type { ColorScheme } from '../hooks/useColorScheme'
+import type { ColorScheme } from '../theme'
 
 /**
  * Colours for the base map's own layers, so that it belongs to the page in

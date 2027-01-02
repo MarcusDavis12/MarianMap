@@ -32,8 +32,6 @@
 }
 
 /* Their icons are black pictures, so only a filter can lighten them. */
-@media (prefers-color-scheme: dark) {
-  .map-layer :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
-    filter: invert(1);
-  }
+[data-theme="dark"] .map-layer :is(.maplibregl-ctrl-icon, .maplibregl-ctrl-attrib-button) {
+  filter: invert(1);
 }

@@ -1,4 +1,4 @@
-import type { ColorScheme } from '../hooks/useColorScheme'
+import type { ColorScheme } from '../theme'
 import type { ApprovalStatus } from './types'
 
 interface StatusMeta {

@@ -9,6 +9,14 @@
       content="An interactive world map of Marian apparition sites."
     />
     <meta name="theme-color" content="#16335b" />
+    <script>
+      // Before the first paint, so a chosen theme never flashes the other one.
+      // src/theme.ts takes over from here and uses the same key.
+      try {
+        const theme = localStorage.getItem('marianmap-theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <title>MarianMap</title>
   </head>
   <body>

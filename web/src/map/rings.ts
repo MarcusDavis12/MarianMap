@@ -1,7 +1,7 @@
 import type { ExpressionSpecification, Map as MapLibreMap } from 'maplibre-gl'
 import { statusColor } from '../api/status'
 import { APPROVAL_STATUSES, type ApprovalStatus } from '../api/types'
-import type { ColorScheme } from '../hooks/useColorScheme'
+import type { ColorScheme } from '../theme'
 
 /**
  * Cluster rings: donuts split by approval status. Each is an image drawn the
